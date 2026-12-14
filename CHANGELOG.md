@@ -3,6 +3,40 @@
 本文件记录 DSH Restart Toolkit 的所有重要变更。格式基于
 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 SemVer。
 
+## [1.1.0] - 2026-12-14
+
+适配 DSH Desktop 0.3.0-rc.1。1.0.0 的补丁针对 0.2.2-rc.5；0.3.0 将
+`DesktopHostProcess` 的构造参数改为 options 对象，旧字段/构造器锚点不再匹配。
+
+### Added
+
+- 0.3.0-rc.1 的 11 处严格锚点：托盘菜单、`restartFromTray()`、Host 消息入口、环境注入、
+  Host stderr、启动重试与 close 日志。
+- 通过 `options.onRestartRequest` 挂接 `restart-app`，不改变上游构造器签名。
+- README 新增“让 AI 帮你安装”提示词：AI 先询问用户指定的解压目录，再从 GitHub Releases
+  下载并校验匹配版本的工具包，最后执行安装与验收。
+
+### Changed
+
+- `DSH_DESKTOP_RESTART_IPC=1` 改为写入 Host 的 `environment` options。
+- 文档、兼容版本和参考构建值更新到 0.3.0-rc.1 / v4。
+
+### Removed
+
+- 移除 1.0.0 的 `DesktopHostProcess` 字段、构造器参数和构造器赋值三处锚点。
+
+### Verification
+
+- 自动化：17/17 通过（托盘 9、watchdog 4、命令 4）。
+- 环境：`doctor.ps1` 在 0.3.0-rc.1 原始包上 `READY`；锚点匹配；ASAR integrity disabled；
+  RunAsNode enabled。
+- 构建：`lib/main.js` 1,042,548 → 1,048,211 字节；
+  `mainPatchedSha256=42776a6fdd70459155a973aedc0cac7d842288946c3f6ffa3a6020fc16cfedde`；
+  archive `b6f6063f12ea2c7abc55927a9015434078bd3ba66832ba0ec18b1013e447c3fb`。
+- `git apply` 重建结果与 `build-patch.mjs` 输出字节一致；ASAR 回读与 dry-run 通过。
+- 实机 T1/T2 通过：托盘菜单正常；点击重启后新实例启动、无旧进程残留，
+  `last-result.json` 为 `status=ok`、`residualKilled=[]`。
+
 ## [1.0.0] - 2026-11-20
 
 首个公开版本，适用于 DSH Desktop 0.2.2-rc.5（Windows）。
@@ -55,3 +89,4 @@
 - 实机验证：v2 启动重试捕获 `ECONNRESET` 后恢复；无新增 crash report；Host `close code=0`。
 
 [1.0.0]: https://github.com/xisuomutu/dsh-restart-toolkit/releases/tag/v1.0.0
+[1.1.0]: https://github.com/xisuomutu/dsh-restart-toolkit/releases/tag/v1.1.0

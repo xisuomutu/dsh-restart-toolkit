@@ -78,5 +78,5 @@ if (-not $NoRelaunch) {
 }
 
 Write-Host ""
-Write-Host "Done. After DSH opens, right-click the tray icon; it should show '重启 DSH'." -ForegroundColor Green
+Write-Host "Done. After DSH opens, right-click the tray icon; it should show '重启 DeepSeek Harness'." -ForegroundColor Green
 Write-Host "Rollback backup path is printed above by the apply step (app.asar.bak-<timestamp>)."

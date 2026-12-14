@@ -1,8 +1,8 @@
 # 桌面壳补丁说明
 
 > 文档状态：已发布  
-> 适用范围：DSH Desktop 0.2.2-rc.5（Windows）  
-> 工具包版本：1.0.0  
+> 适用范围：DSH Desktop 0.3.0-rc.1（Windows）  
+> 工具包版本：1.1.0  
 > 相关文档：[架构设计](../docs/01-architecture.md) · [进程生命周期](../docs/02-process-lifecycle.md) · [测试计划](../docs/03-test-plan.md)
 
 ## 1. 目的与范围
@@ -27,7 +27,7 @@
 
 ## 3. 补丁点
 
-`patch/main.js.patch` 对 `resources/app.asar/lib/main.js` 做 13 处精确修改：
+`patch/main.js.patch` 对 `resources/app.asar/lib/main.js` 做 11 处精确修改：
 
 | # | 位置 | 修改 |
 |---|---|---|
@@ -36,14 +36,12 @@
 | 3 | `main()`（`let quitting` 之后） | 新增 `restartFromTray()`：单飞、快照、拉起 watchdog、`app.relaunch()`、`quitWithoutConfirmation()`、失败弹框 |
 | 4 | `new DesktopTray({...})` | 注入 `restart: () => restartFromTray()` |
 | 5 | `isDesktopHostEvent()` | 接受 Host 的 `restart-app` 消息（仅整数 `requestId`） |
-| 6 | `DesktopHostProcess` 字段 | 增加 `onRestartRequest` |
-| 7 | 构造器 / JSDoc | 增加 `onRestartRequest` 参数 |
-| 8 | 构造器赋值 | 保存 `onRestartRequest` |
-| 9 | Host 消息处理 | 收到 `restart-app` 时调用 `onRestartRequest` |
-| 10 | Host 创建处 | 注入 `DSH_DESKTOP_RESTART_IPC=1`，并传入 `() => restartFromTray()` |
-| 11 | Host stderr 处理 | 追加写入 `tray-restart/host-stderr.log` |
-| 12 | `openInitialWindow()` | 新增 `readWelcomeStateWithRetry()`：对 `ECONNRESET` / `fetch failed` 等瞬时错误重试 |
-| 13 | Host `close` 处理 | 追加写入 `tray-restart/host-events.log`（退出码 + stderr 尾部） |
+| 6 | `DesktopHostProcess` 消息入口 | 收到 `restart-app` 时调用 `this.options.onRestartRequest?.()`，不进入 Host 事件校验 |
+| 7 | Host 创建处 `environment` | 注入 `DSH_DESKTOP_RESTART_IPC=1` |
+| 8 | Host 创建处 options | 传入 `onRestartRequest: () => restartFromTray()` |
+| 9 | Host stderr 处理 | 追加写入 `tray-restart/host-stderr.log` |
+| 10 | `openInitialWindow()` | 新增 `readWelcomeStateWithRetry()`：对 `ECONNRESET` / `fetch failed` 等瞬时错误重试 |
+| 11 | Host `close` 处理 | 追加写入 `tray-restart/host-events.log`（退出码 + stderr 尾部） |
 
 每个锚点在原始 `main.js` 中必须恰好出现一次；`build-patch.mjs` 在锚点缺失或重复时失败，
 避免部分应用。
@@ -58,12 +56,16 @@ v2 增加：
 
 这些修改不改退出链、认证协议、Host 启动参数或插件 Loader。v3 仅调整托盘文案，保留 v2 加固。
 
+v4 适配 0.3.0-rc.1：`DesktopHostProcess` 改为 options 对象，删除位置参数、字段和构造器
+三处旧锚点；`restart-app` 在消息入口处理并调用 `options.onRestartRequest`；环境变量通过
+`environment` 注入。托盘的菜单与重启编排与 v3 相同。
+
 ## 4. 文件布局
 
 ```text
 runtime/tray-restart-watchdog.cjs   复制到 <DSH_INSTALL>\resources\
 src/tray-restart.js                 源码集成用的可测试模块
-patch/main.js.patch                 针对 0.2.2-rc.5 的补丁
+patch/main.js.patch                 针对 0.3.0-rc.1 的补丁
 patch/build-patch.mjs               严格锚点替换，生成 main.patched.js
 patch/check-patch.mjs               只读校验锚点/语法
 patch/check-compat.mjs              只读检查版本/ASAR/fuse/锚点
@@ -93,12 +95,12 @@ test/*.test.mjs                     单元与 watchdog 集成测试
 
 ### 6.1 附加式 ASAR 补丁
 
-`repack-asar.mjs` 不重新打包整个 209 MB 归档：
+`repack-asar.mjs` 不重新打包整个 243 MB 归档：
 
 1. 复制原始 `app.asar`；
 2. 只改 JSON 头中 `lib/main.js` 一项（`offset` 指向末尾、`size` 更新、删除该条目的 `integrity`）；
 3. 新 `main.js` 追加到文件末尾；
-4. 其余 21,721 个文件的 offset 和字节保持不变；头部 JSON 槽位等长填充；
+4. 其余条目的 offset 和字节保持不变；头部 JSON 槽位等长填充；
 5. 报告包含输入/输出 SHA-256、新旧 `main.js` 哈希与 offset。
 
 输出是新文件，不覆盖输入包。部署脚本会校验“报告输入哈希 == 当前安装 `app.asar`”，
@@ -174,9 +176,9 @@ powershell -File desktop-shell\patch\apply-patched-asar.ps1 `
 
 | 项 | 值 |
 |---|---|
-| `lib/main.js` | 848,505 → 854,312 字节 |
-| `mainPatchedSha256` | `677adcf6047b1842b0684f95175e008fdee02c2d084a9112b08c7df98cbbc1d2` |
-| archive SHA-256 | `592987efc8e2162b2383f2b09462f1d70b03e217a9014737cf4933f243dce568` |
+| `lib/main.js` | 1,042,548 → 1,048,211 字节 |
+| `mainPatchedSha256` | `42776a6fdd70459155a973aedc0cac7d842288946c3f6ffa3a6020fc16cfedde` |
+| archive SHA-256 | `b6f6063f12ea2c7abc55927a9015434078bd3ba66832ba0ec18b1013e447c3fb` |
 | 未改文件 | `package.json`、`lib/preload-app.cjs`、`lib` 目录列举正常 |
 
 ## 8. 完整性与签名
@@ -231,13 +233,13 @@ node desktop-shell\patch\check-compat.mjs `
 | 新窗口未出现但有错误框 | `code`：`spawn-error`（权限/路径）、`start-failed`、`start-unstable` |
 | 重启后仍弹恢复框 | `startup.log`、`host-stderr.log`、`host-events.log` |
 | `/restart-dsh` 报未安装补丁 | Host 环境是否有 `DSH_DESKTOP_RESTART_IPC=1`；补丁是否包含 Host 创建处 |
-| 更新后功能消失 | 预期；重新打补丁或等待官方合并 |
+| 更新后功能消失 | 预期；0.3.0-rc.1 会替换 `app.asar` 并删除 watchdog/备份，重新生成补丁 |
 
 日志与回执位置见 [进程生命周期](../docs/02-process-lifecycle.md) 第 8 节。
 
 ## 11. 限制
 
-- 仅 Windows Desktop 0.2.2-rc.5；其它版本/平台不适用。
+- 仅 Windows Desktop 0.3.0-rc.1；其它版本/平台不适用。
 - 修改 `app.asar` 非官方支持，受签名、完整性、企业策略和更新影响。
 - watchdog 只判断进程存活，不判断应用层 readiness；启动状态读取失败由 DSH 恢复框兜底。
 - 强制清理只针对启动前捕获的旧进程树，不清理无关的 DSH 实例。

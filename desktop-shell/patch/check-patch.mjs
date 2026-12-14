@@ -38,6 +38,8 @@ const markers = [
   'DSH_DESKTOP_RESTART_IPC: "1"',
   'case "restart-app"',
   'onRestartRequest',
+  'this.options.onRestartRequest?.()',
+  'onRestartRequest: () => restartFromTray()',
   'restart: () => {',
   'readWelcomeStateWithRetry',
   'host-stderr.log',

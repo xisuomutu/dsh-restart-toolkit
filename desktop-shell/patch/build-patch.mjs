@@ -7,6 +7,10 @@
  * The script is intentionally strict: every anchor must occur exactly once, so
  * a DSH upgrade that changes the shell code fails loudly instead of producing a
  * half-applied patch. It never writes to app.asar.
+ *
+ * Baseline: DSH Desktop 0.3.0-rc.1. DesktopHostProcess now takes an options
+ * object, so the restart bridge is injected through options.onRestartRequest
+ * and the Host environment instead of positional constructor parameters.
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 import { basename, resolve } from 'node:path'
@@ -212,77 +216,32 @@ replaceOnce(
 )
 
 replaceOnce(
-  'DesktopHostProcess field',
-  `	onPlatformSession;
-	onPluginOperation;
-	runId;`,
-  `	onPlatformSession;
-	onPluginOperation;
-	onRestartRequest;
-	runId;`,
-)
-
-replaceOnce(
-  'DesktopHostProcess JSDoc + constructor',
-  `	* @param onPluginOperation - Optional diagnostic sink; malformed records are ignored without failing the Host.
-	*/
-	constructor(node, runtimeDir, projectDir, inspectPort, environment = process.env, onFailure, primaryRuntime, packageManager, onPlatformSession, onPluginOperation) {`,
-  `	* @param onPluginOperation - Optional diagnostic sink; malformed records are ignored without failing the Host.
-	* @param onRestartRequest - Called when the Host asks the shell to restart the application.
-	*/
-	constructor(node, runtimeDir, projectDir, inspectPort, environment = process.env, onFailure, primaryRuntime, packageManager, onPlatformSession, onPluginOperation, onRestartRequest) {`,
-)
-
-replaceOnce(
-  'DesktopHostProcess assignment',
-  `		this.onPluginOperation = onPluginOperation;
-	}`,
-  `		this.onPluginOperation = onPluginOperation;
-		this.onRestartRequest = onRestartRequest;
-	}`,
-)
-
-replaceOnce(
   'DesktopHostProcess restart-app dispatch',
-  `			if (!isDesktopHostEvent(message)) {
-				this.fail(/* @__PURE__ */ new Error("dsh desktop host sent an invalid IPC event"));`,
-  `			if (typeof message === "object" && message !== null && message.type === "restart-app" && Number.isSafeInteger(message.requestId)) {
-				this.onRestartRequest?.();
+  `		child.on("message", (message) => {
+			if (typeof message === "object" && message !== null && "type" in message && message.type === "plugin-operation") {`,
+  `		child.on("message", (message) => {
+			if (typeof message === "object" && message !== null && message.type === "restart-app" && Number.isSafeInteger(message.requestId)) {
+				this.options.onRestartRequest?.();
 				return;
 			}
-			if (!isDesktopHostEvent(message)) {
-				this.fail(/* @__PURE__ */ new Error("dsh desktop host sent an invalid IPC event"));`,
+			if (typeof message === "object" && message !== null && "type" in message && message.type === "plugin-operation") {`,
 )
 
 replaceOnce(
-  'host environment + restart callback',
-  `		const host = new DesktopHostProcess(resources.node, resources.dsh, activeProject, hostInspectPort, {
-			...hostEnvironment,
-			DSH_CLIENT_VERSION: desktopClientVersion()
-		}, onFailure, primaryRuntime, resources, (next) => {
-			platformView.setSession(next);
-		}, (record) => {
-			operationJournal ??= new OperationJournal(join(app.getPath("userData"), "plugin-operations"), {
-				segmentBytes: 256 * 1024,
-				recordBytes: 4096,
-				queuedBytes: 64 * 1024
-			});
-			operationJournal.enqueue(JSON.stringify(record));
+  'host restart environment',
+  `DSH_CLIENT_VERSION: desktopClientVersion()`,
+  `DSH_CLIENT_VERSION: desktopClientVersion(),\n\t\t\t\tDSH_DESKTOP_RESTART_IPC: "1"`,
+)
+
+replaceOnce(
+  'host restart callback',
+  `				operationJournal.enqueue(JSON.stringify(record));
+			}
 		});`,
-  `		const host = new DesktopHostProcess(resources.node, resources.dsh, activeProject, hostInspectPort, {
-			...hostEnvironment,
-			DSH_CLIENT_VERSION: desktopClientVersion(),
-			DSH_DESKTOP_RESTART_IPC: "1"
-		}, onFailure, primaryRuntime, resources, (next) => {
-			platformView.setSession(next);
-		}, (record) => {
-			operationJournal ??= new OperationJournal(join(app.getPath("userData"), "plugin-operations"), {
-				segmentBytes: 256 * 1024,
-				recordBytes: 4096,
-				queuedBytes: 64 * 1024
-			});
-			operationJournal.enqueue(JSON.stringify(record));
-		}, () => restartFromTray());`,
+  `				operationJournal.enqueue(JSON.stringify(record));
+			},
+			onRestartRequest: () => restartFromTray()
+		});`,
 )
 
 replaceOnce(

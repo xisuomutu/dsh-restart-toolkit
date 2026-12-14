@@ -1,5 +1,5 @@
 /*
- * Build a patched copy of DSH's app.asar without repacking 209 MB of files.
+ * Build a patched copy of DSH's app.asar without repacking 243 MB of files.
  *
  * The original archive is copied verbatim. Only the JSON header is rewritten
  * (same byte length, padded) and the patched lib/main.js is appended at the end;

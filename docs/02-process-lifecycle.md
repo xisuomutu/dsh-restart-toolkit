@@ -1,8 +1,8 @@
 # 进程生命周期与重启规范
 
 > 文档状态：已发布  
-> 适用范围：DSH Desktop 0.2.2-rc.5（Windows）  
-> 工具包版本：1.0.0  
+> 适用范围：DSH Desktop 0.3.0-rc.1（Windows）  
+> 工具包版本：1.1.0  
 > 相关文档：[架构设计](01-architecture.md) · [测试计划](03-test-plan.md)
 
 ## 1. 目的与范围

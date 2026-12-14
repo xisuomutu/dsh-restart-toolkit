@@ -159,6 +159,6 @@ Write-Host "Applied." -ForegroundColor Green
 Write-Host "  app.asar backup: $backupPath"
 Write-Host "  watchdog       : $watchdogTarget"
 Write-Host ""
-Write-Host "Start DeepSeek Harness and right-click the tray icon to verify 'Restart DSH'."
+Write-Host "Start DeepSeek Harness and right-click the tray icon to verify 'Restart DeepSeek Harness' / '重启 DeepSeek Harness'."
 Write-Host "Rollback:"
 Write-Host "  powershell -File `"$PSCommandPath`" -InstallDir `"$InstallDir`" -Rollback -Backup `"$backupPath`""
