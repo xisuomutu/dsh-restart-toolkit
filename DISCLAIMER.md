@@ -1,7 +1,7 @@
 # 免责声明与使用限制
 
 > 文档状态：已发布  
-> 适用范围：DSH Restart Toolkit 1.1.0（Windows，DSH Desktop 0.3.0-rc.1）
+> 适用范围：DSH Restart Toolkit 1.1.1（Windows，DSH Desktop 0.3.0-rc.2）
 
 ## 1. 非官方软件
 
@@ -11,7 +11,7 @@
 ## 2. 修改范围
 
 - 工具包修改已安装应用的 `resources/app.asar`；这不是官方支持的扩展点。
-- 补丁只针对 **DSH Desktop 0.3.0-rc.1**。其他版本或构建可能无法通过锚点检查，
+- 补丁只针对 **DSH Desktop 0.3.0-rc.2**。其他版本或构建可能无法通过锚点检查，
   **不得强行应用**。
 - 工具包不修改认证协议、Host 启动参数、插件 Loader 或用户数据。
 

@@ -1,8 +1,8 @@
 # 安装指南
 
 > 文档状态：已发布  
-> 适用范围：DSH Desktop 0.3.0-rc.1（Windows 10/11）  
-> 工具包版本：1.1.0  
+> 适用范围：DSH Desktop 0.3.0-rc.2（Windows 10/11）  
+> 工具包版本：1.1.1  
 > 相关文档：[README](README.md) · [变更记录](CHANGELOG.md) · [测试计划](docs/03-test-plan.md)
 
 ## 1. 适用范围
@@ -17,7 +17,7 @@
 | 项 | 要求 |
 |---|---|
 | 操作系统 | Windows 10/11 |
-| DSH | DeepSeek Harness **Desktop 0.3.0-rc.1** |
+| DSH | DeepSeek Harness **Desktop 0.3.0-rc.2** |
 | 桌面壳 | Windows Electron 桌面版（非 `dsh web` / CLI） |
 | Node.js | 20+，`PATH` 中可执行 `node` |
 | PowerShell | 5.1 |
@@ -26,6 +26,9 @@
 | RunAsNode | 建议 enabled；disabled 时 watchdog 无法运行，启动失败观测降级 |
 
 版本不匹配时，补丁锚点会失败。**不得**在未通过 `doctor.ps1` 的安装上强行应用。
+
+版本对应：DSH 0.2.2-rc.5 使用工具包 1.0.0；DSH 0.3.0-rc.1 使用 1.1.0；
+DSH 0.3.0-rc.2 使用 1.1.1。不要跨版本混用。
 
 ## 3. 前置条件
 
@@ -99,7 +102,7 @@ node .\desktop-shell\patch\repack-asar.mjs `
 后续预检和应用必须加 `-SourceAsar "<原始备份>"`，使报告校验有效。没有原始备份时，
 先恢复一份原始 DSH 安装，不得从已打补丁的 live 包重建。
 
-DSH 0.3.0-rc.1 的更新器会替换 `resources\app.asar`，并删除安装目录中不属于发行包的
+DSH 0.3.0-rc.2 的更新器会替换 `resources\app.asar`，并删除安装目录中不属于发行包的
 `tray-restart-watchdog.cjs` 与 `app.asar.bak-*`。升级后若发现备份消失，应按第 12 节重新生成，
 不要从已打补丁的 live 包反推原始文件。
 
@@ -217,7 +220,7 @@ DSH 桌面壳升级会覆盖 `app.asar`。升级后：
 3. 预检、应用、验证；
 4. 若锚点不匹配，停止并等待工具包适配，不得复用旧补丁。
 
-0.3.0-rc.1 的更新还会清理 `resources` 下由补丁新增的文件（watchdog 和备份），因此升级后
+0.3.0-rc.2 的更新还会清理 `resources` 下由补丁新增的文件（watchdog 和备份），因此升级后
 不能依赖旧备份回滚；需要回滚时使用本次应用脚本新生成的 `app.asar.bak-<时间戳>`。
 
 ## 13. 故障排查
@@ -230,7 +233,7 @@ DSH 桌面壳升级会覆盖 `app.asar`。升级后：
 | 新窗口未出现但有错误框 | receipt `code`：`spawn-error`、`start-failed`、`start-unstable` |
 | 重启后仍弹恢复框 | `startup.log`、`host-stderr.log`、`host-events.log` |
 | `/restart-dsh` 报未安装补丁 | Host 环境是否有 `DSH_DESKTOP_RESTART_IPC=1` |
-| 更新后功能消失 | 预期；0.3.0-rc.1 会替换 `app.asar` 并删除 watchdog/备份，按第 12 节重新生成补丁 |
+| 更新后功能消失 | 预期；0.3.0-rc.2 会替换 `app.asar` 并删除 watchdog/备份，按第 12 节重新生成补丁 |
 
 故障排查表见本节；日志位置见第 9.3 节。
 

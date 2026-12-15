@@ -1,8 +1,8 @@
 # 架构设计
 
 > 文档状态：已发布  
-> 适用范围：DSH Desktop 0.3.0-rc.1（Windows，Electron 桌面壳）  
-> 工具包版本：1.1.0  
+> 适用范围：DSH Desktop 0.3.0-rc.2（Windows，Electron 桌面壳）  
+> 工具包版本：1.1.1  
 > 相关文档：[进程生命周期](02-process-lifecycle.md) · [测试计划](03-test-plan.md)
 
 ## 1. 目的与范围
@@ -21,7 +21,7 @@
 | 项 | 基线 |
 |---|---|
 | 操作系统 | Windows 10/11 |
-| DSH | DeepSeek Harness Desktop 0.3.0-rc.1 |
+| DSH | DeepSeek Harness Desktop 0.3.0-rc.2 |
 | 桌面壳入口 | `resources/app.asar/lib/main.js` |
 | Host 入口 | `resources/app.asar/dsh/node_modules/@deepseek-ai/dsh-desktop-host/lib/index.js` |
 | 托盘实现 | `DesktopTray`（Electron `Tray` + `Menu.buildFromTemplate`） |
@@ -51,7 +51,7 @@ DeepSeek Harness.exe                       Electron 主进程（桌面壳）
 
 ## 4. 托盘扩展边界
 
-`DesktopTray` 在 0.3.0-rc.1 中直接构建固定菜单：
+`DesktopTray` 在 0.3.0-rc.2 中直接构建固定菜单：
 
 ```js
 var DesktopTray = class {
@@ -101,7 +101,7 @@ Host 侧没有 `quit` / `relaunch` 控制通道；`DesktopHostProcess` 只接受
 `shutdown`、`file-drag-*`、`quit-inspection`、`update-tasks` 等控制消息。插件不能通过
 “给壳发一条消息”间接重启，除非壳侧先增加白名单和处理分支。
 
-0.3.0-rc.1 将 `DesktopHostProcess` 的启动参数收敛为 options 对象
+0.3.0-rc.1 起，`DesktopHostProcess` 的启动参数收敛为 options 对象
 （`environment`、`onPluginOperation`、`onPlatformSession` 等）。补丁在创建 Host 时注入
 `options.onRestartRequest`，并在 IPC 消息入口识别 `restart-app`；不修改构造器签名，避免与
 上游参数顺序耦合。
@@ -153,7 +153,7 @@ Host 侧没有 `quit` / `relaunch` 控制通道；`DesktopHostProcess` 只接受
 |---|---|
 | 仅 Windows | 桌面壳只在 win32 分支创建 `DesktopTray`；macOS/Linux 无该托盘实现 |
 | 仅 Desktop | `dsh web` / CLI 没有 Electron 托盘与重启链 |
-| 版本绑定 | 补丁锚点针对 0.3.0-rc.1 的 `lib/main.js`；升级后必须重新校验 |
+| 版本绑定 | 补丁锚点针对 0.3.0-rc.2 的 `lib/main.js`；升级后必须重新校验 |
 | ASAR 完整性 | 若 `EnableEmbeddedAsarIntegrityValidation` 开启，已安装应用补丁方案失效 |
 | 签名/策略 | Authenticode、企业策略、EDR 可能阻止修改后的资源 |
 | 更新覆盖 | 桌面壳升级会覆盖 `app.asar`，需重新应用或改用源码构建 |

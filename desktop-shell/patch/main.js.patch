@@ -1,8 +1,8 @@
 diff --git a/lib/main.js b/lib/main.js
-index 2162526..48b925b 100644
+index cf4d31b..601543f 100644
 --- a/lib/main.js
 +++ b/lib/main.js
-@@ -17702,6 +17702,7 @@ function isDesktopHostEvent(message) {
+@@ -17849,6 +17849,7 @@ function isDesktopHostEvent(message) {
  			return Number.isSafeInteger(candidate.requestId) && (candidate.error === void 0 || typeof candidate.error === "string") && (resource === null || typeof resource === "object" && "path" in resource && typeof resource.path === "string" && "sha256" in resource && typeof resource.sha256 === "string" && /^[a-f0-9]{64}$/u.test(resource.sha256) && "size" in resource && typeof resource.size === "number" && Number.isSafeInteger(resource.size) && resource.size >= 0);
  		}
  		case "quit-inspection": return Number.isSafeInteger(candidate.requestId) && typeof candidate.activeTasks === "boolean" && typeof candidate.scheduledTasks === "boolean" && (candidate.error === void 0 || typeof candidate.error === "string");
@@ -10,7 +10,7 @@ index 2162526..48b925b 100644
  		default: return false;
  	}
  }
-@@ -17807,6 +17808,11 @@ var DesktopHostProcess = class {
+@@ -17954,6 +17955,11 @@ var DesktopHostProcess = class {
  		child.stderr?.setEncoding("utf8");
  		child.stderr?.on("data", (chunk) => {
  			this.stderr = (this.stderr + chunk).slice(-65536);
@@ -22,7 +22,7 @@ index 2162526..48b925b 100644
  		});
  		child.stdout?.pipe(process.stdout);
  		const receivers = channels.map((channel) => channel.attach(child, {
-@@ -17816,6 +17822,10 @@ var DesktopHostProcess = class {
+@@ -17963,6 +17969,10 @@ var DesktopHostProcess = class {
  			stopping: () => this.stopping
  		}));
  		child.on("message", (message) => {
@@ -33,7 +33,7 @@ index 2162526..48b925b 100644
  			if (typeof message === "object" && message !== null && "type" in message && message.type === "plugin-operation") {
  				const record = "record" in message ? parsePluginOperationRecord(message.record) : void 0;
  				if (record !== void 0 && record.runId === this.runId) try {
-@@ -17865,6 +17875,11 @@ var DesktopHostProcess = class {
+@@ -18012,6 +18022,11 @@ var DesktopHostProcess = class {
  		});
  		this.exitPromise = new Promise((resolve) => {
  			child.once("close", (code) => {
@@ -45,7 +45,7 @@ index 2162526..48b925b 100644
  				const suffix = this.stderr.trim() === "" ? "" : `: ${this.stderr.trim()}`;
  				if (code !== 0 && code !== null) this.fail(/* @__PURE__ */ new Error(`dsh desktop host exited with ${String(code)}${suffix}`));
  				else this.fail(/* @__PURE__ */ new Error(`dsh desktop host stopped${suffix}`));
-@@ -25466,11 +25481,32 @@ var DesktopQuitConfirmation = class {
+@@ -25613,11 +25628,32 @@ var DesktopQuitConfirmation = class {
  //#endregion
  //#region lib/types/tray.js
  /** Windows system tray: the always-present way back to a hidden window and the explicit quit entry. */
@@ -79,7 +79,7 @@ index 2162526..48b925b 100644
  	constructor(options) {
  		this.options = options;
  		const tray = new Tray(nativeImage.createFromPath(options.iconPath));
-@@ -25486,21 +25522,11 @@ var DesktopTray = class {
+@@ -25633,21 +25669,11 @@ var DesktopTray = class {
  		if (tray === void 0) return;
  		const { messages } = this.options.locale();
  		tray.setToolTip(messages.aboutProduct);
@@ -106,7 +106,7 @@ index 2162526..48b925b 100644
  	}
  	/** Remove the icon; called once the quit is confirmed so no dead icon outlives the process. */
  	dispose() {
-@@ -25910,6 +25936,86 @@ async function main() {
+@@ -26057,6 +26083,86 @@ async function main() {
  		hostEnvironment = await loginShell;
  	};
  	let quitting = false;
@@ -193,7 +193,7 @@ index 2162526..48b925b 100644
  	let startup;
  	let workspaceRecovery;
  	let mainWindow;
-@@ -26055,7 +26161,8 @@ async function main() {
+@@ -26202,7 +26308,8 @@ async function main() {
  			inspectPort: developmentHostInspectPort(development),
  			environment: {
  				...hostEnvironment,
@@ -203,7 +203,7 @@ index 2162526..48b925b 100644
  			},
  			primaryRuntime,
  			packageManager: resources,
-@@ -26077,7 +26184,8 @@ async function main() {
+@@ -26224,7 +26331,8 @@ async function main() {
  					queuedBytes: 64 * 1024
  				});
  				operationJournal.enqueue(JSON.stringify(record));
@@ -213,7 +213,7 @@ index 2162526..48b925b 100644
  		});
  		return {
  			start: async () => {
-@@ -26988,6 +27096,9 @@ async function main() {
+@@ -27135,6 +27243,9 @@ async function main() {
  			open: () => {
  				focusPrimaryWindow();
  			},
@@ -223,7 +223,7 @@ index 2162526..48b925b 100644
  			quit: () => {
  				app.quit();
  			}
-@@ -27207,9 +27318,27 @@ async function main() {
+@@ -27354,9 +27465,27 @@ async function main() {
  		});
  		return openingWelcome;
  	};

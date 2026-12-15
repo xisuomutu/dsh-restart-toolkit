@@ -1,8 +1,8 @@
 # 测试计划
 
 > 文档状态：已发布  
-> 适用范围：DSH Desktop 0.3.0-rc.1（Windows）  
-> 工具包版本：1.1.0  
+> 适用范围：DSH Desktop 0.3.0-rc.2（Windows）  
+> 工具包版本：1.1.1  
 > 相关文档：[架构设计](01-architecture.md) · [进程生命周期](02-process-lifecycle.md)
 
 ## 1. 目的与范围
@@ -21,7 +21,7 @@
 | 项 | 值 |
 |---|---|
 | 操作系统 | Windows 11（26300） |
-| DSH | DeepSeek Harness Desktop 0.3.0-rc.1 |
+| DSH | DeepSeek Harness Desktop 0.3.0-rc.2 |
 | Node.js | 26.x（仅测试/构建；要求 20+） |
 | PowerShell | 5.1 |
 | 用户数据目录 | `%APPDATA%\@deepseek-ai\dsh-desktop` |
@@ -105,21 +105,21 @@ node desktop-shell/patch/repack-asar.mjs `
   --report "$env:TEMP\report.json"
 ```
 
-参考环境结果（v4，从 0.3.0-rc.1 原始包构建）：
+参考环境结果（v4，从 0.3.0-rc.2 原始包构建）：
 
 | 项 | 值 |
 |---|---|
-| `lib/main.js` | 1,042,548 → 1,048,211 字节 |
-| main.js offset | 235,289,620 → 237,438,284（追加到末尾） |
-| 头部 JSON | 6,057,539 / 6,057,746 字节（原槽位填充） |
-| data start | 6,057,764（不变） |
-| 归档大小 | 243,496,048 → 244,544,259 |
+| `lib/main.js` | 1,050,174 → 1,055,837 字节 |
+| main.js offset | 236,331,606 → 238,487,896（追加到末尾） |
+| 头部 JSON | 6,059,431 / 6,059,638 字节（原槽位填充） |
+| data start | 6,059,656（不变） |
+| 归档大小 | 244,547,552 → 245,603,389 |
 | 自校验 | main.js 回读哈希一致；未改文件字节一致 |
-| `mainPatchedSha256` | `42776a6fdd70459155a973aedc0cac7d842288946c3f6ffa3a6020fc16cfedde` |
-| 输出 archive SHA-256 | `b6f6063f12ea2c7abc55927a9015434078bd3ba66832ba0ec18b1013e447c3fb` |
+| `mainPatchedSha256` | `3fe55e5402ff47645bbddcf8edf15d6e625c83e79614ce66796a53f63e24a0df` |
+| 输出 archive SHA-256 | `b24e7a7ca982dda84ad238f42885390d33c77c4b9474a671096a550215453d62` |
 
 独立读取验证：使用安装自带 Electron 以 `ELECTRON_RUN_AS_NODE=1` 读取
-`app.patched.asar/lib/main.js`，返回 1,048,211 字节，哈希与 `main.patched.js` 一致；
+`app.patched.asar/lib/main.js`，返回 1,055,837 字节，哈希与 `main.patched.js` 一致；
 `package.json` 解析为 `@deepseek-ai/dsh-desktop`，`lib` 目录可正常列举。
 
 ### 5.4 可复现验证
@@ -263,14 +263,14 @@ Get-CimInstance Win32_Process -Filter "Name='DeepSeek Harness.exe'" |
 
 ## 9. 验证记录
 
-参考环境（2026-12-14）结果：
+参考环境（2026-12-15）结果：
 
 - 17/17 自动化测试通过；
-- `doctor.ps1` 对 0.3.0-rc.1 包检查通过：锚点匹配、ASAR integrity disabled、
+- `doctor.ps1` 对 0.3.0-rc.2 包检查通过：锚点匹配、ASAR integrity disabled、
   RunAsNode enabled；
 - `git apply` 重建的 `lib/main.js` 与 `build-patch.mjs` 输出字节一致；
-- 工具包从 0.3.0-rc.1 原始包构建的归档为
-  `b6f6063f12ea2c7abc55927a9015434078bd3ba66832ba0ec18b1013e447c3fb`；
+- 工具包从 0.3.0-rc.2 原始包构建的归档为
+  `b24e7a7ca982dda84ad238f42885390d33c77c4b9474a671096a550215453d62`；
 - `app.asar` 回读与部署 dry-run 通过；
 - 实机验收：托盘菜单 T1 正常；点击“重启”后 T2 完成，watchdog 记录新实例并确认无旧进程
   残留，`last-result.json` 为 `status=ok`、`residualKilled=[]`。

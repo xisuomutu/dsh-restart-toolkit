@@ -1,12 +1,12 @@
 # DSH Restart Toolkit
 
-**面向 DeepSeek Harness Desktop 0.3.0-rc.1 的非官方 Windows 补丁工具包，为托盘添加“重启 DeepSeek Harness”。**
+**面向 DeepSeek Harness Desktop 0.3.0-rc.2 的非官方 Windows 补丁工具包，为托盘添加“重启 DeepSeek Harness”。**
 
 | 项 | 值 |
 |---|---|
-| 工具包版本 | 1.1.0 |
+| 工具包版本 | 1.1.1 |
 | 补丁版本 | v4 |
-| 适用 DSH | DeepSeek Harness Desktop 0.3.0-rc.1 |
+| 适用 DSH | DeepSeek Harness Desktop 0.3.0-rc.2 |
 | 平台 | Windows 10/11 |
 | 许可证 | MIT |
 
@@ -22,14 +22,14 @@ PowerShell / Node 的 AI。AI 会先检查兼容性、按需下载匹配版本�
 
 > 使用前把 `<工具包目录>` 和 `<DSH安装目录>` 换成实际路径；工具包目录可留空，AI 会先询问
 > 你指定的解压目录，然后才下载。下载只允许使用本项目的 GitHub Releases。本 README 对应
-> 1.1.0；如果该版本尚未发布，AI 会停止，而不是退回 1.0.0。
+> 1.1.1；如果该版本尚未发布，AI 会停止，而不是退回 1.0.0。
 
 ```text
 你是 Windows 上的 DSH Restart Toolkit 安装助手。请使用本工具包为 DeepSeek Harness Desktop 的托盘菜单增加“重启 DeepSeek Harness”，并在应用后完成验收。
 
 工具包目录：<工具包目录>（由我指定；为空时先问我，不要自行选择）
 DSH 安装目录：<DSH安装目录>（包含 DeepSeek Harness.exe 与 resources\app.asar）
-当前工具包版本：1.1.0；支持的 DSH 版本：0.3.0-rc.1（以工具包 README 为准）。
+当前工具包版本：1.1.1；支持的 DSH 版本：0.3.0-rc.2（以工具包 README 为准）。
 如果我提供了本地工具包 ZIP 或已解压目录，优先使用本地版本，不要联网下载。
 
 工具包下载（仅当本机没有工具包时）：
@@ -38,13 +38,13 @@ DSH 安装目录：<DSH安装目录>（包含 DeepSeek Harness.exe 与 resources
   必须由我给出路径后才能继续；我没有回答或路径不可写时停止，
   不得自行选择、猜测目录，也不得改到其它位置。
 - 如果指定目录已存在且非空，先停下来问我是否覆盖或换目录，不要直接覆盖。
-- 下载 v1.1.0 的 dsh-restart-toolkit-1.1.0.zip 和
-  dsh-restart-toolkit-1.1.0.zip.sha256.txt。
+- 下载 v1.1.1 的 dsh-restart-toolkit-1.1.1.zip 和
+  dsh-restart-toolkit-1.1.1.zip.sha256.txt。
 - 先校验 SHA-256，必须与 .sha256.txt 一致；不一致立即删除并停止。
 - 校验通过后，只解压到我指定的目录。
 - 如果我提供的是本地 ZIP，也同样先问我解压目录，不要自行决定。
-- 如果 Release 中没有 1.1.0，停止并询问我；不得下载 1.0.0 代替
-  （1.0.0 只适用于 DSH 0.2.2-rc.5）。
+- 如果 Release 中没有 1.1.1，停止并询问我；不得下载 1.0.0 或 1.1.0 代替
+  （1.0.0 只适用于 DSH 0.2.2-rc.5；1.1.0 只声明支持 DSH 0.3.0-rc.1）。
 - 除上述 ZIP 与校验文件外，不下载任何其它文件、依赖、插件或安装包。
 
 硬性约束：
@@ -59,7 +59,7 @@ DSH 安装目录：<DSH安装目录>（包含 DeepSeek Harness.exe 与 resources
 
 执行步骤：
 1. 检查工具包目录：若不存在，先按“工具包下载”向我征得指定的解压目录，再下载/解压；
-   不要自行选择路径。然后确认 VERSION 为 1.1.0；版本不符时停止并问我，不要混用。
+   不要自行选择路径。然后确认 VERSION 为 1.1.1；版本不符时停止并问我，不要混用。
 2. 读取工具包的 README.md 和 INSTALL.md；确认 Windows、DSH 版本、Node/PowerShell 可用。
    如果路径不对，先在本机查找 DeepSeek Harness.exe 并向我确认。
    以下命令默认在工具包目录内执行；如果不改工作目录，请把相对路径换成绝对路径。
@@ -126,7 +126,7 @@ DSH Restart Toolkit 提供一套可验证、可回滚的桌面壳补丁，用于
 | 项 | 要求 |
 |---|---|
 | 操作系统 | Windows 10/11 |
-| DSH | DeepSeek Harness **Desktop 0.3.0-rc.1** |
+| DSH | DeepSeek Harness **Desktop 0.3.0-rc.2** |
 | Node.js | 20+，`PATH` 中可执行 `node`（构建/校验需要） |
 | PowerShell | 5.1（Windows 自带） |
 | 权限 | 安装目录可写；位于 `Program Files` 时需要管理员 |
@@ -215,24 +215,24 @@ LICENSE / NOTICE.md / DISCLAIMER.md
 
 ## 9. 验证
 
-参考环境（Windows 11、DSH Desktop 0.3.0-rc.1）执行结果：
+参考环境（Windows 11、DSH Desktop 0.3.0-rc.2）执行结果：
 
 | 项 | 结果 |
 |---|---|
 | 自动化测试 | 17/17 通过（托盘 9、watchdog 4、命令 4） |
 | 环境/兼容性 | `doctor.ps1`：锚点匹配、ASAR integrity disabled、RunAsNode enabled |
-| ASAR 回读 | `lib/main.js` 1,048,211 字节，哈希 `42776a6f…`，与构建输出一致 |
-| 归档哈希 | v4 `b6f6063f12ea2c7abc55927a9015434078bd3ba66832ba0ec18b1013e447c3fb` |
-| 实机验收 | 0.3.0-rc.1 上 T1/T2 通过：托盘菜单正常；点击重启后新实例启动、无残留，`last-result.json` 为 `status=ok` |
+| ASAR 回读 | `lib/main.js` 1,055,837 字节，哈希 `3fe55e54…`，与构建输出一致 |
+| 归档哈希 | v4 `b24e7a7ca982dda84ad238f42885390d33c77c4b9474a671096a550215453d62` |
+| 实机验收 | 0.3.0-rc.2 上 T1/T2 通过：托盘菜单正常；点击重启后新实例启动、无残留，`last-result.json` 为 `status=ok` |
 
 测试方法与证据见 [docs/03-test-plan.md](docs/03-test-plan.md)。
 
 ## 10. 安全与限制
 
 - **非官方**：修改 `app.asar` 不是受支持的扩展方式；使用风险自负。
-- **版本绑定**：仅针对 0.3.0-rc.1；升级后必须重新运行 `doctor.ps1`，锚点不匹配不得应用。
+- **版本绑定**：仅针对 0.3.0-rc.2；升级后必须重新运行 `doctor.ps1`，锚点不匹配不得应用。
 - **完整性/签名**：ASAR integrity、Authenticode、企业策略、EDR/杀毒可能阻止修改后的归档。
-- **更新覆盖**：桌面壳升级会覆盖补丁；0.3.0-rc.1 还会删除 watchdog 与备份，需重新生成并应用。
+- **更新覆盖**：桌面壳升级会覆盖补丁；0.3.0-rc.2 还会删除 watchdog 与备份，需重新生成并应用。
 - **数据**：重启会中断正在运行的回合、工具、终端和后台任务；会话日志持久化，进行中的工作不会保留。
 - **分发**：不得分发 `app.asar`、备份或 DeepSeek 二进制；不得使用 DeepSeek 名称/Logo/签名冒充官方。
 

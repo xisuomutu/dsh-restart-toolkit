@@ -1,8 +1,8 @@
 # 桌面壳补丁说明
 
 > 文档状态：已发布  
-> 适用范围：DSH Desktop 0.3.0-rc.1（Windows）  
-> 工具包版本：1.1.0  
+> 适用范围：DSH Desktop 0.3.0-rc.2（Windows）  
+> 工具包版本：1.1.1  
 > 相关文档：[架构设计](../docs/01-architecture.md) · [进程生命周期](../docs/02-process-lifecycle.md) · [测试计划](../docs/03-test-plan.md)
 
 ## 1. 目的与范围
@@ -56,16 +56,17 @@ v2 增加：
 
 这些修改不改退出链、认证协议、Host 启动参数或插件 Loader。v3 仅调整托盘文案，保留 v2 加固。
 
-v4 适配 0.3.0-rc.1：`DesktopHostProcess` 改为 options 对象，删除位置参数、字段和构造器
-三处旧锚点；`restart-app` 在消息入口处理并调用 `options.onRestartRequest`；环境变量通过
-`environment` 注入。托盘的菜单与重启编排与 v3 相同。
+v4 适配 0.3.0 系列的 Host options 结构（0.3.0-rc.1 引入）：`DesktopHostProcess` 改为
+options 对象，删除位置参数、字段和构造器三处旧锚点；`restart-app` 在消息入口处理并调用
+`options.onRestartRequest`；环境变量通过 `environment` 注入。1.1.1 在 0.3.0-rc.2 上验证
+锚点与逻辑未变。
 
 ## 4. 文件布局
 
 ```text
 runtime/tray-restart-watchdog.cjs   复制到 <DSH_INSTALL>\resources\
 src/tray-restart.js                 源码集成用的可测试模块
-patch/main.js.patch                 针对 0.3.0-rc.1 的补丁
+patch/main.js.patch                 针对 0.3.0-rc.2 的补丁
 patch/build-patch.mjs               严格锚点替换，生成 main.patched.js
 patch/check-patch.mjs               只读校验锚点/语法
 patch/check-compat.mjs              只读检查版本/ASAR/fuse/锚点
@@ -176,9 +177,9 @@ powershell -File desktop-shell\patch\apply-patched-asar.ps1 `
 
 | 项 | 值 |
 |---|---|
-| `lib/main.js` | 1,042,548 → 1,048,211 字节 |
-| `mainPatchedSha256` | `42776a6fdd70459155a973aedc0cac7d842288946c3f6ffa3a6020fc16cfedde` |
-| archive SHA-256 | `b6f6063f12ea2c7abc55927a9015434078bd3ba66832ba0ec18b1013e447c3fb` |
+| `lib/main.js` | 1,050,174 → 1,055,837 字节 |
+| `mainPatchedSha256` | `3fe55e5402ff47645bbddcf8edf15d6e625c83e79614ce66796a53f63e24a0df` |
+| archive SHA-256 | `b24e7a7ca982dda84ad238f42885390d33c77c4b9474a671096a550215453d62` |
 | 未改文件 | `package.json`、`lib/preload-app.cjs`、`lib` 目录列举正常 |
 
 ## 8. 完整性与签名
@@ -233,13 +234,13 @@ node desktop-shell\patch\check-compat.mjs `
 | 新窗口未出现但有错误框 | `code`：`spawn-error`（权限/路径）、`start-failed`、`start-unstable` |
 | 重启后仍弹恢复框 | `startup.log`、`host-stderr.log`、`host-events.log` |
 | `/restart-dsh` 报未安装补丁 | Host 环境是否有 `DSH_DESKTOP_RESTART_IPC=1`；补丁是否包含 Host 创建处 |
-| 更新后功能消失 | 预期；0.3.0-rc.1 会替换 `app.asar` 并删除 watchdog/备份，重新生成补丁 |
+| 更新后功能消失 | 预期；0.3.0-rc.2 会替换 `app.asar` 并删除 watchdog/备份，重新生成补丁 |
 
 日志与回执位置见 [进程生命周期](../docs/02-process-lifecycle.md) 第 8 节。
 
 ## 11. 限制
 
-- 仅 Windows Desktop 0.3.0-rc.1；其它版本/平台不适用。
+- 仅 Windows Desktop 0.3.0-rc.2；其它版本/平台不适用。
 - 修改 `app.asar` 非官方支持，受签名、完整性、企业策略和更新影响。
 - watchdog 只判断进程存活，不判断应用层 readiness；启动状态读取失败由 DSH 恢复框兜底。
 - 强制清理只针对启动前捕获的旧进程树，不清理无关的 DSH 实例。

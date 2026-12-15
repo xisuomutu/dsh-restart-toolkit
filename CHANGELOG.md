@@ -3,6 +3,29 @@
 本文件记录 DSH Restart Toolkit 的所有重要变更。格式基于
 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 SemVer。
 
+## [1.1.1] - 2026-12-15
+
+适配 DSH Desktop 0.3.0-rc.2。rc.2 未改变补丁锚点；本次是兼容性发布，不修改托盘、重启
+编排或 watchdog 逻辑。
+
+### Changed
+
+- 兼容版本更新为 0.3.0-rc.2；11 处锚点在 rc.2 上重新校验通过。
+- 重新生成 `desktop-shell/patch/main.js.patch`；`build-patch.mjs` 逻辑不变。
+- `VERSION`、文档和 README AI 提示词更新为 1.1.1；提示词拒绝用 1.0.0 或 1.1.0 顶替。
+
+### Verification
+
+- 自动化：17/17 通过（托盘 9、watchdog 4、命令 4）。
+- 环境：`doctor.ps1` 在 0.3.0-rc.2 上 `READY`；锚点匹配；ASAR integrity disabled；
+  RunAsNode enabled。
+- 构建：`lib/main.js` 1,050,174 → 1,055,837 字节；
+  `mainPatchedSha256=3fe55e5402ff47645bbddcf8edf15d6e625c83e79614ce66796a53f63e24a0df`；
+  archive `b24e7a7ca982dda84ad238f42885390d33c77c4b9474a671096a550215453d62`。
+- `git apply` 重建结果与 `build-patch.mjs` 输出字节一致；ASAR 回读与 dry-run 通过。
+- 实机 T1/T2 通过：托盘菜单正常；重启后新实例启动、无旧进程残留，
+  `last-result.json` 为 `status=ok`、`residualKilled=[]`。
+
 ## [1.1.0] - 2026-12-14
 
 适配 DSH Desktop 0.3.0-rc.1。1.0.0 的补丁针对 0.2.2-rc.5；0.3.0 将
@@ -90,3 +113,4 @@
 
 [1.0.0]: https://github.com/xisuomutu/dsh-restart-toolkit/releases/tag/v1.0.0
 [1.1.0]: https://github.com/xisuomutu/dsh-restart-toolkit/releases/tag/v1.1.0
+[1.1.1]: https://github.com/xisuomutu/dsh-restart-toolkit/releases/tag/v1.1.1
