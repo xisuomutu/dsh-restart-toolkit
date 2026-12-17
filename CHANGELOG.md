@@ -3,6 +3,42 @@
 本文件记录 DSH Restart Toolkit 的所有重要变更。格式基于
 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 SemVer。
 
+## [1.1.2] - 2026-12-17
+
+适配 DSH Desktop 0.3.0-rc.3，并改为锚点驱动兼容。rc.3 的 `lib/main.js` 哈希与 rc.2 不同但
+锚点未变；本次不修改托盘、重启编排或 watchdog 逻辑。
+
+### Added
+
+- 新增通用安装入口 `APPLY.cmd`（调用 `desktop-shell/patch/apply-wizard.ps1`）：自动查找 DSH
+  安装目录，检查 Node.js、补丁锚点和 ASAR 完整性，生成补丁副本并预检，等待退出后应用和重启。
+- 向导在 DSH 内置终端中运行时会拒绝执行；已打补丁的安装会停止并提示无需重复安装。
+
+### Changed
+
+- 兼容版本更新为 0.3.0-rc.3；11 处锚点在 rc.3 上重新校验通过。
+- 取消 DSH 版本号硬拦截：以 `doctor.ps1` READY、锚点匹配和 ASAR 完整性为门槛；未验证版本
+  显示提示后继续，不再要求每个 DSH 版本单独发布工具包。
+- 重新生成 `desktop-shell/patch/main.js.patch`；`build-patch.mjs` 逻辑不变。
+- `VERSION`、文档和 README AI 提示词更新为 1.1.2；提示词拒绝用 1.1.1 或更早版本顶替。
+- 应用与回滚脚本（`apply-after-exit.ps1`、`apply-patched-asar.ps1`）的用户可见提示中文化；
+  校验、备份与回滚逻辑不变。
+
+### Verification
+
+- 自动化：17/17 通过（托盘 9、watchdog 4、命令 4）。
+- 环境：`doctor.ps1` 在 0.3.0-rc.3 上 `READY`；锚点匹配；ASAR integrity disabled；
+  RunAsNode enabled。
+- 构建：`lib/main.js` 1,050,174 → 1,055,837 字节；
+  `mainPatchedSha256=49c03b64f827f2289d06322d43dfbbf76158f7b95f29e91779a5020628a71323`；
+  archive `5b9cfd9d3790ef40dc20f02ba7bbff4409793dc8fce474386aec5f6950d849e8`。
+- `git apply` 重建结果与 `build-patch.mjs` 输出字节一致；ASAR 回读与 dry-run 通过。
+- 安装向导：自动检测、已打补丁拦截和 DSH 内运行拦截通过；隔离的模拟安装完成环境检查、
+  补丁生成和预检（应用步骤使用测试桩）。
+- 锚点兼容：模拟未验证 DSH 版本（锚点匹配）时显示提示并继续。
+- 实机 T1/T2 通过：托盘菜单正常；重启后新实例启动、无旧进程残留，
+  `last-result.json` 为 `status=ok`、`residualKilled=[]`。
+
 ## [1.1.1] - 2026-12-15
 
 适配 DSH Desktop 0.3.0-rc.2。rc.2 未改变补丁锚点；本次是兼容性发布，不修改托盘、重启
@@ -114,3 +150,4 @@
 [1.0.0]: https://github.com/xisuomutu/dsh-restart-toolkit/releases/tag/v1.0.0
 [1.1.0]: https://github.com/xisuomutu/dsh-restart-toolkit/releases/tag/v1.1.0
 [1.1.1]: https://github.com/xisuomutu/dsh-restart-toolkit/releases/tag/v1.1.1
+[1.1.2]: https://github.com/xisuomutu/dsh-restart-toolkit/releases/tag/v1.1.2

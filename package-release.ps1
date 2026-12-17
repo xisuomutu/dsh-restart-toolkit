@@ -41,6 +41,15 @@ if (Test-Path -LiteralPath (Join-Path $stage "desktop-shell\patch\main.js.patch"
 } else {
   throw "main.js.patch missing from package"
 }
+foreach ($required in @(
+  "APPLY.cmd",
+  "desktop-shell\patch\apply-wizard.ps1"
+)) {
+  if (-not (Test-Path -LiteralPath (Join-Path $stage $required) -PathType Leaf)) {
+    throw "$required missing from package"
+  }
+}
+Write-Host "APPLY.cmd and apply-wizard.ps1 included." -ForegroundColor Green
 
 Compress-Archive -Path (Join-Path $stage "*") -DestinationPath $zip -CompressionLevel Optimal -Force
 $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()

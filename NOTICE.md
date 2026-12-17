@@ -1,7 +1,7 @@
 # 法律与第三方声明
 
 > 文档状态：已发布  
-> 适用范围：DSH Restart Toolkit 1.1.1
+> 适用范围：DSH Restart Toolkit 1.1.2
 
 ## 1. 非官方声明
 

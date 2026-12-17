@@ -1,5 +1,5 @@
 diff --git a/lib/main.js b/lib/main.js
-index cf4d31b..601543f 100644
+index 4908704..fbf8ebd 100644
 --- a/lib/main.js
 +++ b/lib/main.js
 @@ -17849,6 +17849,7 @@ function isDesktopHostEvent(message) {

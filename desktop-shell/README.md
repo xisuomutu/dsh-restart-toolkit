@@ -1,8 +1,8 @@
 # 桌面壳补丁说明
 
 > 文档状态：已发布  
-> 适用范围：DSH Desktop 0.3.0-rc.2（Windows）  
-> 工具包版本：1.1.1  
+> 适用范围：DSH Desktop（Windows；已验证 0.3.0-rc.3）  
+> 工具包版本：1.1.2  
 > 相关文档：[架构设计](../docs/01-architecture.md) · [进程生命周期](../docs/02-process-lifecycle.md) · [测试计划](../docs/03-test-plan.md)
 
 ## 1. 目的与范围
@@ -58,21 +58,22 @@ v2 增加：
 
 v4 适配 0.3.0 系列的 Host options 结构（0.3.0-rc.1 引入）：`DesktopHostProcess` 改为
 options 对象，删除位置参数、字段和构造器三处旧锚点；`restart-app` 在消息入口处理并调用
-`options.onRestartRequest`；环境变量通过 `environment` 注入。1.1.1 在 0.3.0-rc.2 上验证
-锚点与逻辑未变。
+`options.onRestartRequest`；环境变量通过 `environment` 注入。1.1.2 在 0.3.0-rc.3 上重新
+验证：11 处锚点仍匹配，补丁逻辑不变。
 
 ## 4. 文件布局
 
 ```text
 runtime/tray-restart-watchdog.cjs   复制到 <DSH_INSTALL>\resources\
 src/tray-restart.js                 源码集成用的可测试模块
-patch/main.js.patch                 针对 0.3.0-rc.2 的补丁
+patch/main.js.patch                 针对 0.3.0-rc.3 的补丁
 patch/build-patch.mjs               严格锚点替换，生成 main.patched.js
 patch/check-patch.mjs               只读校验锚点/语法
 patch/check-compat.mjs              只读检查版本/ASAR/fuse/锚点
 patch/repack-asar.mjs               生成 app.patched.asar（附加式，不改原包）
 patch/apply-patched-asar.ps1        预检 / 应用 / 回滚（默认 dry-run）
 patch/apply-after-exit.ps1          等待 DSH 退出 → 应用 → 重启
+patch/apply-wizard.ps1              根目录 APPLY.cmd 调用的通用安装向导
 test/*.test.mjs                     单元与 watchdog 集成测试
 ```
 
@@ -108,6 +109,9 @@ test/*.test.mjs                     单元与 watchdog 集成测试
 防止用旧版本补丁覆盖新版本。
 
 ### 6.2 应用步骤
+
+根目录 `APPLY.cmd` 调用 `patch/apply-wizard.ps1`，可以从资源管理器双击完成自动检查、
+生成补丁、预检和等待退出后应用；以下为手动分步命令。
 
 **推荐：等待退出并自动应用**
 
@@ -178,8 +182,8 @@ powershell -File desktop-shell\patch\apply-patched-asar.ps1 `
 | 项 | 值 |
 |---|---|
 | `lib/main.js` | 1,050,174 → 1,055,837 字节 |
-| `mainPatchedSha256` | `3fe55e5402ff47645bbddcf8edf15d6e625c83e79614ce66796a53f63e24a0df` |
-| archive SHA-256 | `b24e7a7ca982dda84ad238f42885390d33c77c4b9474a671096a550215453d62` |
+| `mainPatchedSha256` | `49c03b64f827f2289d06322d43dfbbf76158f7b95f29e91779a5020628a71323` |
+| archive SHA-256 | `5b9cfd9d3790ef40dc20f02ba7bbff4409793dc8fce474386aec5f6950d849e8` |
 | 未改文件 | `package.json`、`lib/preload-app.cjs`、`lib` 目录列举正常 |
 
 ## 8. 完整性与签名
@@ -234,13 +238,13 @@ node desktop-shell\patch\check-compat.mjs `
 | 新窗口未出现但有错误框 | `code`：`spawn-error`（权限/路径）、`start-failed`、`start-unstable` |
 | 重启后仍弹恢复框 | `startup.log`、`host-stderr.log`、`host-events.log` |
 | `/restart-dsh` 报未安装补丁 | Host 环境是否有 `DSH_DESKTOP_RESTART_IPC=1`；补丁是否包含 Host 创建处 |
-| 更新后功能消失 | 预期；0.3.0-rc.2 会替换 `app.asar` 并删除 watchdog/备份，重新生成补丁 |
+| 更新后功能消失 | 预期；桌面壳更新会替换 `app.asar` 并删除 watchdog/备份，重新生成补丁 |
 
 日志与回执位置见 [进程生命周期](../docs/02-process-lifecycle.md) 第 8 节。
 
 ## 11. 限制
 
-- 仅 Windows Desktop 0.3.0-rc.2；其它版本/平台不适用。
+- 仅支持 Windows Desktop；兼容性以补丁锚点检查为准，1.1.2 已在 0.3.0-rc.3 上验证。
 - 修改 `app.asar` 非官方支持，受签名、完整性、企业策略和更新影响。
 - watchdog 只判断进程存活，不判断应用层 readiness；启动状态读取失败由 DSH 恢复框兜底。
 - 强制清理只针对启动前捕获的旧进程树，不清理无关的 DSH 实例。

@@ -1,4 +1,4 @@
-# Apply a verified app.asar.patched to the installed DSH desktop shell.
+﻿# Apply a verified app.asar.patched to the installed DSH desktop shell.
 #
 # The script NEVER runs by accident: without -Apply it only prints the plan.
 # DSH must be fully closed before -Apply; the script aborts if it finds a
@@ -40,7 +40,7 @@ function Get-Sha256([string]$Path) {
 
 function Assert-File([string]$Path, [string]$What) {
   if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
-    throw "$What not found: $Path"
+    throw "未找到 $What：$Path"
   }
 }
 
@@ -50,54 +50,54 @@ Assert-File -Path (Join-Path $InstallDir "DeepSeek Harness.exe") -What "DeepSeek
 Assert-File -Path $liveAsar -What "app.asar"
 
 if ($Rollback) {
-  if ([string]::IsNullOrWhiteSpace($Backup)) { throw "-Rollback requires -Backup <app.asar.bak-...>" }
-  Assert-File -Path $Backup -What "backup archive"
+  if ([string]::IsNullOrWhiteSpace($Backup)) { throw "-Rollback 需要 -Backup <app.asar.bak-...>" }
+  Assert-File -Path $Backup -What "备份归档"
   if (Get-Process -Name "DeepSeek Harness" -ErrorAction SilentlyContinue) {
-    throw "DeepSeek Harness is running; close it completely before rollback."
+    throw "DeepSeek Harness 正在运行；回滚前请先完全退出。"
   }
   $staged = "$liveAsar.restore"
   Copy-Item -LiteralPath $Backup -Destination $staged -Force
   $backupHash = Get-Sha256 $Backup
   if ((Get-Sha256 $staged) -ne $backupHash) {
     Remove-Item -LiteralPath $staged -Force -ErrorAction SilentlyContinue
-    throw "restore copy hash mismatch; live app.asar was not touched"
+    throw "恢复副本哈希不匹配；未改动当前 app.asar。"
   }
   Move-Item -LiteralPath $staged -Destination $liveAsar -Force
-  Write-Host "Rolled back app.asar from: $Backup" -ForegroundColor Green
-  Write-Host "Watchdog file was left in place: $(Join-Path $resources 'tray-restart-watchdog.cjs')"
+  Write-Host "已从以下备份回滚 app.asar：$Backup" -ForegroundColor Green
+  Write-Host "watchdog 文件保留在原位：$(Join-Path $resources 'tray-restart-watchdog.cjs')"
   return
 }
 
-Assert-File -Path $PatchedAsar -What "patched archive"
+Assert-File -Path $PatchedAsar -What "补丁归档"
 if (-not $PatchedAsar.EndsWith(".asar", [StringComparison]::OrdinalIgnoreCase)) {
-  throw "patched archive must end in .asar: $PatchedAsar"
+  throw "补丁归档必须以 .asar 结尾：$PatchedAsar"
 }
 if ($Watchdog -eq "") {
   $Watchdog = Join-Path $PSScriptRoot "..\runtime\tray-restart-watchdog.cjs"
 }
-Assert-File -Path $Watchdog -What "watchdog script"
+Assert-File -Path $Watchdog -What "watchdog 脚本"
 
 $running = @(Get-CimInstance Win32_Process -Filter "Name='DeepSeek Harness.exe'" -ErrorAction SilentlyContinue)
 $liveHash = Get-Sha256 $liveAsar
 $patchedHash = Get-Sha256 $PatchedAsar
 
 if ($Report -ne "") {
-  Assert-File -Path $Report -What "repack report"
+  Assert-File -Path $Report -What "repack 报告"
   $r = Get-Content -LiteralPath $Report -Raw | ConvertFrom-Json
   $sourceHash = $liveHash
   $sourceLabel = $liveAsar
   if ($SourceAsar -ne "") {
-    Assert-File -Path $SourceAsar -What "source archive"
+    Assert-File -Path $SourceAsar -What "源归档"
     $sourceHash = Get-Sha256 $SourceAsar
     $sourceLabel = $SourceAsar
   }
   if ($r.inputSha256 -ne $sourceHash) {
-    throw "repack report does not match the source archive (source $sourceLabel hash $sourceHash, report $($r.inputSha256)). Rebuild the patch from this source."
+    throw "repack 报告与源归档不匹配（源 $sourceLabel 哈希 $sourceHash，报告 $($r.inputSha256)）。请从此源重新生成补丁。"
   }
   if ($r.outputSha256 -ne $patchedHash) {
-    throw "patched archive does not match the repack report (patched $patchedHash, report $($r.outputSha256))."
+    throw "补丁归档与 repack 报告不匹配（补丁 $patchedHash，报告 $($r.outputSha256)）。"
   }
-  Write-Host "Report verified: patched archive was built from $sourceLabel." -ForegroundColor Green
+  Write-Host "报告校验通过：补丁归档由 $sourceLabel 构建。" -ForegroundColor Green
 }
 
 $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
@@ -105,27 +105,28 @@ $backupPath = Join-Path $resources "app.asar.bak-$stamp"
 $watchdogTarget = Join-Path $resources "tray-restart-watchdog.cjs"
 
 Write-Host ""
-Write-Host "Install dir : $InstallDir"
-Write-Host "Live asar   : $liveAsar"
-Write-Host "  sha256    : $liveHash"
-Write-Host "Patched     : $PatchedAsar"
-Write-Host "  sha256    : $patchedHash"
+Write-Host "安装目录    ：$InstallDir"
+Write-Host "当前归档    ：$liveAsar"
+Write-Host "  SHA-256   ：$liveHash"
+Write-Host "补丁归档    ：$PatchedAsar"
+Write-Host "  SHA-256   ：$patchedHash"
 if ($SourceAsar -ne "") {
-  Write-Host "Source      : $SourceAsar"
-  Write-Host "  sha256    : $(Get-Sha256 $SourceAsar)"
+  Write-Host "源归档      ：$SourceAsar"
+  Write-Host "  SHA-256   ：$(Get-Sha256 $SourceAsar)"
 }
-Write-Host "Watchdog    : $Watchdog"
-Write-Host "Backup      : $backupPath"
-Write-Host "Running DSH : $(if ($running.Count -eq 0) { 'no' } else { "yes ($($running.Count) process(es))" })"
+Write-Host "watchdog 脚本：$Watchdog"
+Write-Host "备份路径    ：$backupPath"
+$runningText = if ($running.Count -eq 0) { '否' } else { "是（$($running.Count) 个进程）" }
+Write-Host "DSH 运行状态：$runningText"
 Write-Host ""
 
 if (-not $Apply) {
-  Write-Host "DRY RUN. No file was changed. Re-run with -Apply after closing DSH." -ForegroundColor Yellow
+  Write-Host "预演完成：未修改任何文件。关闭 DSH 后加 -Apply 重新运行。" -ForegroundColor Yellow
   return
 }
 
 if ($running.Count -gt 0) {
-  throw "DeepSeek Harness is running; close it completely (including the tray icon) before applying."
+  throw "DeepSeek Harness 正在运行；应用前请完全退出（包括托盘图标）。"
 }
 
 Copy-Item -LiteralPath $liveAsar -Destination $backupPath -Force
@@ -136,7 +137,7 @@ try {
   Copy-Item -LiteralPath $PatchedAsar -Destination $stagedAsar -Force
   $stagedHash = Get-Sha256 $stagedAsar
   if ($stagedHash -ne $patchedHash) {
-    throw "staged copy hash mismatch ($stagedHash != $patchedHash)"
+    throw "暂存副本哈希不匹配（$stagedHash != $patchedHash）"
   }
   Move-Item -LiteralPath $stagedAsar -Destination $liveAsar -Force
 
@@ -147,18 +148,18 @@ try {
 
   $afterHash = Get-Sha256 $liveAsar
   if ($afterHash -ne $patchedHash) {
-    throw "post-copy hash mismatch ($afterHash != $patchedHash)"
+    throw "复制后哈希不匹配（$afterHash != $patchedHash）"
   }
 } catch {
   Remove-Item -LiteralPath $stagedAsar -Force -ErrorAction SilentlyContinue
   Copy-Item -LiteralPath $backupPath -Destination $liveAsar -Force
-  throw "apply failed and app.asar was restored from $backupPath : $_"
+  throw "应用失败，app.asar 已从 $backupPath 恢复：$_"
 }
 
-Write-Host "Applied." -ForegroundColor Green
-Write-Host "  app.asar backup: $backupPath"
-Write-Host "  watchdog       : $watchdogTarget"
+Write-Host "已应用。" -ForegroundColor Green
+Write-Host "  app.asar 备份：$backupPath"
+Write-Host "  watchdog 脚本：$watchdogTarget"
 Write-Host ""
-Write-Host "Start DeepSeek Harness and right-click the tray icon to verify 'Restart DeepSeek Harness' / '重启 DeepSeek Harness'."
-Write-Host "Rollback:"
+Write-Host "启动 DeepSeek Harness 后，右键托盘图标，验证「重启 DeepSeek Harness」。"
+Write-Host "回滚命令："
 Write-Host "  powershell -File `"$PSCommandPath`" -InstallDir `"$InstallDir`" -Rollback -Backup `"$backupPath`""

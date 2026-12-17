@@ -1,8 +1,8 @@
 # 测试计划
 
 > 文档状态：已发布  
-> 适用范围：DSH Desktop 0.3.0-rc.2（Windows）  
-> 工具包版本：1.1.1  
+> 适用范围：DSH Desktop（Windows；已验证 0.3.0-rc.3）  
+> 工具包版本：1.1.2  
 > 相关文档：[架构设计](01-architecture.md) · [进程生命周期](02-process-lifecycle.md)
 
 ## 1. 目的与范围
@@ -21,7 +21,7 @@
 | 项 | 值 |
 |---|---|
 | 操作系统 | Windows 11（26300） |
-| DSH | DeepSeek Harness Desktop 0.3.0-rc.2 |
+| DSH | DeepSeek Harness Desktop 0.3.0-rc.3 |
 | Node.js | 26.x（仅测试/构建；要求 20+） |
 | PowerShell | 5.1 |
 | 用户数据目录 | `%APPDATA%\@deepseek-ai\dsh-desktop` |
@@ -105,18 +105,18 @@ node desktop-shell/patch/repack-asar.mjs `
   --report "$env:TEMP\report.json"
 ```
 
-参考环境结果（v4，从 0.3.0-rc.2 原始包构建）：
+参考环境结果（v4，从 0.3.0-rc.3 原始包构建）：
 
 | 项 | 值 |
 |---|---|
 | `lib/main.js` | 1,050,174 → 1,055,837 字节 |
-| main.js offset | 236,331,606 → 238,487,896（追加到末尾） |
-| 头部 JSON | 6,059,431 / 6,059,638 字节（原槽位填充） |
-| data start | 6,059,656（不变） |
-| 归档大小 | 244,547,552 → 245,603,389 |
+| main.js offset | 236,625,846 → 238,782,136（追加到末尾） |
+| 头部 JSON | 6,068,506 / 6,068,713 字节（原槽位填充） |
+| data start | 6,068,732（不变） |
+| 归档大小 | 244,850,868 → 245,906,705 |
 | 自校验 | main.js 回读哈希一致；未改文件字节一致 |
-| `mainPatchedSha256` | `3fe55e5402ff47645bbddcf8edf15d6e625c83e79614ce66796a53f63e24a0df` |
-| 输出 archive SHA-256 | `b24e7a7ca982dda84ad238f42885390d33c77c4b9474a671096a550215453d62` |
+| `mainPatchedSha256` | `49c03b64f827f2289d06322d43dfbbf76158f7b95f29e91779a5020628a71323` |
+| 输出 archive SHA-256 | `5b9cfd9d3790ef40dc20f02ba7bbff4409793dc8fce474386aec5f6950d849e8` |
 
 独立读取验证：使用安装自带 Electron 以 `ELECTRON_RUN_AS_NODE=1` 读取
 `app.patched.asar/lib/main.js`，返回 1,055,837 字节，哈希与 `main.patched.js` 一致；
@@ -143,7 +143,7 @@ powershell -File desktop-shell/patch/apply-patched-asar.ps1 `
   -Report "$env:TEMP\report.json"
 ```
 
-输出必须包含 `Report verified` 与 `DRY RUN`，并正确识别当前运行中的 DSH 进程数。
+输出必须包含“报告校验通过”与“预演完成”，并正确识别当前运行中的 DSH 进程数。
 未执行 `-Apply` 时不得修改安装目录。
 
 ## 6. 手工验收矩阵
@@ -245,12 +245,24 @@ Get-CimInstance Win32_Process -Filter "Name='DeepSeek Harness.exe'" |
 - 恢复旧 `app.asar` 与 watchdog 后，托盘项与重启功能恢复；
 - 升级覆盖补丁属于预期，需重新应用或等待官方合并。
 
+### T11 通用 APPLY.cmd 向导
+
+在未打补丁的 DSH 安装上（参考环境 0.3.0-rc.3），从资源管理器中双击根目录 `APPLY.cmd`：
+
+- 窗口中的说明与错误提示为中文；自动检测到 DSH 安装目录，或在无法判断时要求输入；
+- 显示环境检查通过，并在临时目录生成补丁副本；预检输出包含“报告校验通过”和“预演完成”；
+- 看到等待提示后从托盘完全退出 DSH，脚本自动应用、安装 watchdog 并重启 DSH；
+- 在已打补丁的安装上运行时，只提示无需再次安装，不修改任何文件；
+- 在 DSH 内置终端中运行时，拒绝执行并提示从资源管理器双击 `APPLY.cmd`；
+- 缺少 Node.js 20+、锚点不匹配或 ASAR 完整性校验启用时，停止并给出原因；
+- DSH 版本不在已验证列表但锚点匹配时，显示未验证提示并继续。
+
 ## 7. 验收标准
 
 | 类别 | 标准 |
 |---|---|
 | 自动化 | 17/17 通过；补丁锚点校验通过；`git apply` 结果字节一致 |
-| 手工 | T1、T2、T3、T9 必须通过；T4/T5/T6 至少各完成一次故障注入；T7/T8 抽测 |
+| 手工 | T1、T2、T3、T9 必须通过；T4/T5/T6 至少各完成一次故障注入；T7/T8/T11 抽测 |
 | 日志 | 每次重启有 `restart.log` 时间线；失败有 `last-result.json` 与用户提示 |
 | 安全 | 快照无环境变量；不自动提权；残留清理只针对捕获的旧进程树 |
 
@@ -263,15 +275,19 @@ Get-CimInstance Win32_Process -Filter "Name='DeepSeek Harness.exe'" |
 
 ## 9. 验证记录
 
-参考环境（2026-12-15）结果：
+参考环境（2026-12-17）结果：
 
 - 17/17 自动化测试通过；
-- `doctor.ps1` 对 0.3.0-rc.2 包检查通过：锚点匹配、ASAR integrity disabled、
+- `doctor.ps1` 对 0.3.0-rc.3 包检查通过：锚点匹配、ASAR integrity disabled、
   RunAsNode enabled；
 - `git apply` 重建的 `lib/main.js` 与 `build-patch.mjs` 输出字节一致；
-- 工具包从 0.3.0-rc.2 原始包构建的归档为
-  `b24e7a7ca982dda84ad238f42885390d33c77c4b9474a671096a550215453d62`；
+- 工具包从 0.3.0-rc.3 原始包构建的归档为
+  `5b9cfd9d3790ef40dc20f02ba7bbff4409793dc8fce474386aec5f6950d849e8`；
 - `app.asar` 回读与部署 dry-run 通过；
+- 安装向导：自动检测、已打补丁拦截、DSH 内运行拦截、含空格安装路径的环境检查、补丁生成
+  和预检通过（隔离安装 + 测试桩验证应用调用；真实应用继续使用已实机验证的
+  `apply-after-exit.ps1`）。
+- 锚点兼容：版本锁已移除；模拟未验证 DSH 版本且锚点匹配时，向导显示提示并继续。
 - 实机验收：托盘菜单 T1 正常；点击“重启”后 T2 完成，watchdog 记录新实例并确认无旧进程
   残留，`last-result.json` 为 `status=ok`、`residualKilled=[]`。
 

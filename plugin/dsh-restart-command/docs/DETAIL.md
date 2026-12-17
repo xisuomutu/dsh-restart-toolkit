@@ -1,8 +1,8 @@
 # `/restart-dsh` 命令规范
 
 > 文档状态：已发布  
-> 适用范围：DSH Desktop 0.3.0-rc.2（Windows），已应用桌面壳补丁  
-> 工具包版本：1.1.1  
+> 适用范围：DSH Desktop（Windows；已验证 0.3.0-rc.3），已应用桌面壳补丁  
+> 工具包版本：1.1.2  
 > 相关文档：[桌面壳补丁](../../../desktop-shell/README.md) · [安装指南](../../../INSTALL.md)
 
 ## 1. 用途
@@ -75,7 +75,7 @@
 常见原因：
 
 - 补丁未应用或应用到了错误版本：`DSH_DESKTOP_RESTART_IPC` 未注入；
-- 补丁与桌面壳版本不匹配：重新运行 `build-patch.mjs` / `check-compat.mjs` 校验锚点；
+- 补丁与桌面壳锚点不匹配：重新运行 `build-patch.mjs` / `check-compat.mjs` 校验锚点；
 - 启动失败/权限不足：watchdog 记录 `spawn-error`、`start-failed` 或 `start-unstable`。
 
 排错入口见 [安装指南](../../../INSTALL.md) 第 13 节。

@@ -1,19 +1,27 @@
 # DSH Restart Toolkit
 
-**面向 DeepSeek Harness Desktop 0.3.0-rc.2 的非官方 Windows 补丁工具包，为托盘添加“重启 DeepSeek Harness”。**
+**面向 DeepSeek Harness Desktop 的非官方 Windows 补丁工具包，为托盘添加“重启 DeepSeek Harness”。**
 
 | 项 | 值 |
 |---|---|
-| 工具包版本 | 1.1.1 |
+| 工具包版本 | 1.1.2 |
 | 补丁版本 | v4 |
-| 适用 DSH | DeepSeek Harness Desktop 0.3.0-rc.2 |
+| 已验证 DSH | DeepSeek Harness Desktop 0.3.0-rc.3（其它版本以 `doctor.ps1` 锚点检查为准） |
 | 平台 | Windows 10/11 |
 | 许可证 | MIT |
 
 > 本项目不是 DSH 官方项目，也不隶属、背书或赞助于 DeepSeek。托盘属于 Electron 桌面壳，
 > 工具包通过修改本地 `app.asar` 实现，必须按安装指南在本地生成补丁。
 
+> **最简安装**：在 DSH 运行时，从资源管理器双击工具包根目录的 `APPLY.cmd`。向导会自动查找
+> DSH 安装目录，检查 Node.js、补丁锚点和 ASAR 完整性，并显示 DSH 版本，在临时目录生成补丁并预检，
+> 然后等待你从托盘退出 DSH 后应用并重启。需要 Windows 10/11 与 Node.js 20+；不要在 DSH
+> 内置终端中运行。已打过补丁的安装会被识别，并提示无需重复安装。
+
 ## 1. 让 AI 帮你安装（复制提示词）
+
+> 如果根目录的 `APPLY.cmd` 可以直接使用，可以跳过本节；下面的提示词用于需要 AI 逐步检查
+> 环境、处理特殊安装或生成外部应用脚本的场景。
 
 如果不想手动执行安装步骤，可以把下面整段提示词复制给能访问本机文件、网络并运行
 PowerShell / Node 的 AI。AI 会先检查兼容性、按需下载匹配版本的工具包、生成补丁并预检；
@@ -22,14 +30,14 @@ PowerShell / Node 的 AI。AI 会先检查兼容性、按需下载匹配版本�
 
 > 使用前把 `<工具包目录>` 和 `<DSH安装目录>` 换成实际路径；工具包目录可留空，AI 会先询问
 > 你指定的解压目录，然后才下载。下载只允许使用本项目的 GitHub Releases。本 README 对应
-> 1.1.1；如果该版本尚未发布，AI 会停止，而不是退回 1.0.0。
+> 1.1.2；如果该版本尚未发布，AI 会停止，而不是退回 1.1.1 或更早版本。
 
 ```text
 你是 Windows 上的 DSH Restart Toolkit 安装助手。请使用本工具包为 DeepSeek Harness Desktop 的托盘菜单增加“重启 DeepSeek Harness”，并在应用后完成验收。
 
 工具包目录：<工具包目录>（由我指定；为空时先问我，不要自行选择）
 DSH 安装目录：<DSH安装目录>（包含 DeepSeek Harness.exe 与 resources\app.asar）
-当前工具包版本：1.1.1；支持的 DSH 版本：0.3.0-rc.2（以工具包 README 为准）。
+当前工具包版本：1.1.2；已验证 DSH 版本：0.3.0-rc.3；兼容性以 doctor.ps1 的锚点检查为准。
 如果我提供了本地工具包 ZIP 或已解压目录，优先使用本地版本，不要联网下载。
 
 工具包下载（仅当本机没有工具包时）：
@@ -38,13 +46,13 @@ DSH 安装目录：<DSH安装目录>（包含 DeepSeek Harness.exe 与 resources
   必须由我给出路径后才能继续；我没有回答或路径不可写时停止，
   不得自行选择、猜测目录，也不得改到其它位置。
 - 如果指定目录已存在且非空，先停下来问我是否覆盖或换目录，不要直接覆盖。
-- 下载 v1.1.1 的 dsh-restart-toolkit-1.1.1.zip 和
-  dsh-restart-toolkit-1.1.1.zip.sha256.txt。
+- 下载 v1.1.2 的 dsh-restart-toolkit-1.1.2.zip 和
+  dsh-restart-toolkit-1.1.2.zip.sha256.txt。
 - 先校验 SHA-256，必须与 .sha256.txt 一致；不一致立即删除并停止。
 - 校验通过后，只解压到我指定的目录。
 - 如果我提供的是本地 ZIP，也同样先问我解压目录，不要自行决定。
-- 如果 Release 中没有 1.1.1，停止并询问我；不得下载 1.0.0 或 1.1.0 代替
-  （1.0.0 只适用于 DSH 0.2.2-rc.5；1.1.0 只声明支持 DSH 0.3.0-rc.1）。
+- 如果 Release 中没有 1.1.2，停止并询问我；不得下载 1.1.1 或更早版本代替
+  （1.1.1 只声明支持 DSH 0.3.0-rc.2；1.1.0 只声明支持 0.3.0-rc.1；1.0.0 只适用于 0.2.2-rc.5）。
 - 除上述 ZIP 与校验文件外，不下载任何其它文件、依赖、插件或安装包。
 
 硬性约束：
@@ -53,14 +61,15 @@ DSH 安装目录：<DSH安装目录>（包含 DeepSeek Harness.exe 与 resources
 3. 不安装可选的 /restart-dsh 插件，除非我另外明确要求。
 4. 不在 DSH 内置终端执行 -Apply 或 apply-after-exit.ps1；DSH 退出会终止该终端。
    替换 app.asar 必须在 DSH 完全退出后，由外部 PowerShell/CMD 执行。
-5. 版本不匹配、doctor.ps1 不 READY、锚点检查失败、ASAR integrity 开启时，停止并报告；
-   不得强行应用。
+5. doctor.ps1 不 READY、锚点检查失败、ASAR integrity 开启时，停止并报告；不得强行应用。
+   DSH 版本不在已验证列表时，报告该版本与警告，再由锚点检查结果决定是否继续。
 6. 修改 app.asar 前必须有备份；不得删除 app.asar.bak-*。
 
 执行步骤：
 1. 检查工具包目录：若不存在，先按“工具包下载”向我征得指定的解压目录，再下载/解压；
-   不要自行选择路径。然后确认 VERSION 为 1.1.1；版本不符时停止并问我，不要混用。
-2. 读取工具包的 README.md 和 INSTALL.md；确认 Windows、DSH 版本、Node/PowerShell 可用。
+   不要自行选择路径。然后确认 VERSION 为 1.1.2；版本不符时停止并问我，不要混用。
+2. 读取工具包的 README.md 和 INSTALL.md；确认 Windows、Node/PowerShell 可用，并记录 DSH
+   版本是否在已验证列表中。
    如果路径不对，先在本机查找 DeepSeek Harness.exe 并向我确认。
    以下命令默认在工具包目录内执行；如果不改工作目录，请把相对路径换成绝对路径。
 3. 运行：
@@ -72,7 +81,7 @@ DSH 安装目录：<DSH安装目录>（包含 DeepSeek Harness.exe 与 resources
    并在后续预检和应用时加 -SourceAsar。
 5. 运行预检（不要加 -Apply）：
    powershell.exe -NoProfile -ExecutionPolicy Bypass -File desktop-shell\patch\apply-patched-asar.ps1 -InstallDir "<DSH安装目录>" -PatchedAsar "<临时目录>\app.patched.asar" -Report "<临时目录>\report.json"
-   确认出现 Report verified 和 DRY RUN，并记录 backup 路径。
+   确认出现“报告校验通过”和“预演完成”，并记录备份路径。
 6. 在临时目录准备一个外部 APPLY.cmd（或 .ps1），调用：
    desktop-shell\patch\apply-after-exit.ps1
    参数包括 -InstallDir、-PatchedAsar、-Report、
@@ -105,6 +114,7 @@ DSH Restart Toolkit 提供一套可验证、可回滚的桌面壳补丁，用于
 - 桌面壳补丁（托盘项、重启编排、受控 IPC、启动重试、Host 日志）；
 - 独立 watchdog（观察退出/启动、超时清理、回执和错误提示）；
 - 附加式 ASAR 补丁器（不重打包全部文件）；
+- 通用 `APPLY.cmd` 安装向导（自动查找 DSH、检查环境、生成补丁并等待退出后应用）；
 - 安装、预检、应用、回滚和发布脚本；
 - 可选的 `/restart-dsh` Cordis bundle。
 
@@ -119,6 +129,7 @@ DSH Restart Toolkit 提供一套可验证、可回滚的桌面壳补丁，用于
 | 启动加固 | 对欢迎状态 RPC 的瞬时 `ECONNRESET` 重试 3 次，并写 Host 日志 |
 | 预检 | `doctor.ps1` / `check-compat.mjs` 检查版本、ASAR、Electron fuse 和补丁锚点 |
 | 安全部署 | report/source 校验、暂存替换、自动备份、失败回滚 |
+| 一键安装 | 根目录 `APPLY.cmd` 自动检查环境、生成补丁、预检，并在 DSH 退出后应用 |
 | 可选命令 | `/restart-dsh` 通过桌面壳 `restart-app` IPC 触发同一重启路径 |
 
 ## 4. 系统要求
@@ -126,7 +137,7 @@ DSH Restart Toolkit 提供一套可验证、可回滚的桌面壳补丁，用于
 | 项 | 要求 |
 |---|---|
 | 操作系统 | Windows 10/11 |
-| DSH | DeepSeek Harness **Desktop 0.3.0-rc.2** |
+| DSH | DeepSeek Harness **Desktop**（已验证 0.3.0-rc.3；其它版本以锚点检查为准） |
 | Node.js | 20+，`PATH` 中可执行 `node`（构建/校验需要） |
 | PowerShell | 5.1（Windows 自带） |
 | 权限 | 安装目录可写；位于 `Program Files` 时需要管理员 |
@@ -145,6 +156,8 @@ ZIP **不包含** `app.asar`、`app.asar.bak-*`、日志、`node_modules` 或 De
 ## 6. 快速开始
 
 完整步骤、兼容性判断和回滚见 [INSTALL.md](INSTALL.md)。
+
+如果直接使用根目录的 `APPLY.cmd`，它会自动执行下面步骤；以下命令用于手动分步执行或排查。
 
 ```powershell
 # 1. 环境检查（只读）
@@ -201,6 +214,7 @@ watchdog: old exit → new instance → settle → cleanup → receipt
 ## 8. 仓库结构
 
 ```text
+APPLY.cmd                  通用安装向导（双击；自动查找 DSH 并应用）
 desktop-shell/             桌面壳补丁、watchdog、构建/部署脚本、测试
 plugin/dsh-restart-command 可选 Cordis bundle：/restart-dsh
 docs/                      架构、生命周期、测试计划
@@ -215,24 +229,28 @@ LICENSE / NOTICE.md / DISCLAIMER.md
 
 ## 9. 验证
 
-参考环境（Windows 11、DSH Desktop 0.3.0-rc.2）执行结果：
+参考环境（Windows 11、DSH Desktop 0.3.0-rc.3）执行结果：
 
 | 项 | 结果 |
 |---|---|
 | 自动化测试 | 17/17 通过（托盘 9、watchdog 4、命令 4） |
 | 环境/兼容性 | `doctor.ps1`：锚点匹配、ASAR integrity disabled、RunAsNode enabled |
-| ASAR 回读 | `lib/main.js` 1,055,837 字节，哈希 `3fe55e54…`，与构建输出一致 |
-| 归档哈希 | v4 `b24e7a7ca982dda84ad238f42885390d33c77c4b9474a671096a550215453d62` |
-| 实机验收 | 0.3.0-rc.2 上 T1/T2 通过：托盘菜单正常；点击重启后新实例启动、无残留，`last-result.json` 为 `status=ok` |
+| 锚点兼容 | 版本号不再作为硬门槛；模拟未验证 DSH 版本且锚点匹配时给出提示并继续 |
+| 安装向导 | 自动检测、已打补丁拦截、DSH 内运行拦截通过；隔离的模拟安装完成检查、生成与预检 |
+| ASAR 回读 | `lib/main.js` 1,055,837 字节，哈希 `49c03b64…`，与构建输出一致 |
+| 归档哈希 | v4 `5b9cfd9d3790ef40dc20f02ba7bbff4409793dc8fce474386aec5f6950d849e8` |
+| 实机验收 | 0.3.0-rc.3 上 T1/T2 通过：托盘菜单正常；点击重启后新实例启动、无残留，`last-result.json` 为 `status=ok` |
 
 测试方法与证据见 [docs/03-test-plan.md](docs/03-test-plan.md)。
 
 ## 10. 安全与限制
 
 - **非官方**：修改 `app.asar` 不是受支持的扩展方式；使用风险自负。
-- **版本绑定**：仅针对 0.3.0-rc.2；升级后必须重新运行 `doctor.ps1`，锚点不匹配不得应用。
+- **兼容判定**：以 `doctor.ps1` 的锚点检查与 ASAR integrity 状态为准；1.1.2 已在
+  0.3.0-rc.3 验证，其它通过检查的版本可尝试使用，但不保证。升级后必须重新运行
+  `doctor.ps1`，锚点不匹配不得应用。
 - **完整性/签名**：ASAR integrity、Authenticode、企业策略、EDR/杀毒可能阻止修改后的归档。
-- **更新覆盖**：桌面壳升级会覆盖补丁；0.3.0-rc.2 还会删除 watchdog 与备份，需重新生成并应用。
+- **更新覆盖**：桌面壳升级会覆盖补丁；更新器还会删除 watchdog 与备份，需重新生成并应用。
 - **数据**：重启会中断正在运行的回合、工具、终端和后台任务；会话日志持久化，进行中的工作不会保留。
 - **分发**：不得分发 `app.asar`、备份或 DeepSeek 二进制；不得使用 DeepSeek 名称/Logo/签名冒充官方。
 

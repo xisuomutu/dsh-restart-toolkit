@@ -1,8 +1,8 @@
 # 安装指南
 
 > 文档状态：已发布  
-> 适用范围：DSH Desktop 0.3.0-rc.2（Windows 10/11）  
-> 工具包版本：1.1.1  
+> 适用范围：DSH Desktop（Windows 10/11；已验证 0.3.0-rc.3）  
+> 工具包版本：1.1.2  
 > 相关文档：[README](README.md) · [变更记录](CHANGELOG.md) · [测试计划](docs/03-test-plan.md)
 
 ## 1. 适用范围
@@ -17,7 +17,7 @@
 | 项 | 要求 |
 |---|---|
 | 操作系统 | Windows 10/11 |
-| DSH | DeepSeek Harness **Desktop 0.3.0-rc.2** |
+| DSH | DeepSeek Harness **Desktop**（已验证 0.3.0-rc.3；其它版本以锚点检查为准） |
 | 桌面壳 | Windows Electron 桌面版（非 `dsh web` / CLI） |
 | Node.js | 20+，`PATH` 中可执行 `node` |
 | PowerShell | 5.1 |
@@ -25,10 +25,12 @@
 | ASAR integrity | `EnableEmbeddedAsarIntegrityValidation` 必须为 disabled |
 | RunAsNode | 建议 enabled；disabled 时 watchdog 无法运行，启动失败观测降级 |
 
-版本不匹配时，补丁锚点会失败。**不得**在未通过 `doctor.ps1` 的安装上强行应用。
+DSH 兼容性由 `doctor.ps1` 的补丁锚点检查决定。**不得**在未通过 `doctor.ps1` 的安装上强行应用。
+版本不在已验证列表时，向导会显示提示；锚点检查通过即可继续。
 
-版本对应：DSH 0.2.2-rc.5 使用工具包 1.0.0；DSH 0.3.0-rc.1 使用 1.1.0；
-DSH 0.3.0-rc.2 使用 1.1.1。不要跨版本混用。
+历史版本对应：DSH 0.2.2-rc.5 使用工具包 1.0.0；DSH 0.3.0-rc.1 使用 1.1.0；
+DSH 0.3.0-rc.2 使用 1.1.1。从 1.1.2 起改为锚点驱动：1.1.2 已在 0.3.0-rc.3 验证，其它版本
+通过锚点检查即可尝试使用，不再要求每个 DSH 版本单独发布工具包。
 
 ## 3. 前置条件
 
@@ -40,6 +42,23 @@ DSH 0.3.0-rc.2 使用 1.1.1。不要跨版本混用。
 5. 保留一份可用的原始 `app.asar` 备份（应用脚本会自动创建，但建议确认已有备份）。
 
 ## 4. 安装流程
+
+### 4.1 快速方式：APPLY.cmd
+
+发布包根目录包含 `APPLY.cmd`。在 DSH 运行时，从资源管理器中双击它（不要在 DSH 内置
+终端中运行）。向导会：
+
+1. 自动查找 DSH 安装目录；无法自动判断时要求输入路径（可将安装目录拖入窗口）；
+2. 检查 Node.js 20+、补丁锚点和 ASAR 完整性校验；显示 DSH 版本，未验证版本给出提示；
+   若已应用补丁会停止；
+3. 在临时目录生成补丁副本，随后执行预检；
+4. 等待你从托盘完全退出 DSH，然后应用补丁、安装 watchdog 并重新启动 DSH。
+
+需要 Node.js 20+；如果 DSH 安装在 Program Files 等受保护目录，可能需要以管理员身份运行。
+
+### 4.2 手动方式
+
+以下为需要逐项控制或排查时的手动流程：
 
 ```text
 环境检查 → 生成补丁副本 → 预检 → 应用并重启 → 验证
@@ -70,7 +89,7 @@ powershell -File .\doctor.ps1 -InstallDir "<DSH_INSTALL>"
 | `READY` | 继续安装 |
 | `ASAR integrity is enabled` | **停止**；该构建可能拒绝修改后的归档，改用源码集成或官方合并 |
 | `RunAsNode` 非 enabled | 可继续，但 watchdog 无法运行，启动失败观测降级 |
-| 锚点不匹配 | **停止**；版本不兼容，不得强行应用 |
+| 锚点不匹配 | **停止**；补丁与当前 DSH 不兼容，不得强行应用 |
 | 已打补丁 | 使用原始 `app.asar.bak-<时间戳>` 作为构建输入，见第 6.2 节 |
 
 ## 6. 生成补丁副本
@@ -102,7 +121,7 @@ node .\desktop-shell\patch\repack-asar.mjs `
 后续预检和应用必须加 `-SourceAsar "<原始备份>"`，使报告校验有效。没有原始备份时，
 先恢复一份原始 DSH 安装，不得从已打补丁的 live 包重建。
 
-DSH 0.3.0-rc.2 的更新器会替换 `resources\app.asar`，并删除安装目录中不属于发行包的
+DSH 桌面壳更新器会替换 `resources\app.asar`，并删除安装目录中不属于发行包的
 `tray-restart-watchdog.cjs` 与 `app.asar.bak-*`。升级后若发现备份消失，应按第 12 节重新生成，
 不要从已打补丁的 live 包反推原始文件。
 
@@ -123,10 +142,10 @@ powershell -File .\desktop-shell\patch\apply-patched-asar.ps1 `
 
 预检不修改文件。必须确认：
 
-- 输出包含 `Report verified`；
+- 输出包含“报告校验通过”；
 - 安装目录、补丁路径、备份路径正确；
 - 运行中的 DSH 进程数符合预期；
-- 输出以 `DRY RUN` 结尾。
+- 输出以“预演完成”结尾。
 
 ## 8. 应用并重启
 
@@ -220,7 +239,7 @@ DSH 桌面壳升级会覆盖 `app.asar`。升级后：
 3. 预检、应用、验证；
 4. 若锚点不匹配，停止并等待工具包适配，不得复用旧补丁。
 
-0.3.0-rc.2 的更新还会清理 `resources` 下由补丁新增的文件（watchdog 和备份），因此升级后
+桌面壳更新还会清理 `resources` 下由补丁新增的文件（watchdog 和备份），因此升级后
 不能依赖旧备份回滚；需要回滚时使用本次应用脚本新生成的 `app.asar.bak-<时间戳>`。
 
 ## 13. 故障排查
@@ -233,7 +252,7 @@ DSH 桌面壳升级会覆盖 `app.asar`。升级后：
 | 新窗口未出现但有错误框 | receipt `code`：`spawn-error`、`start-failed`、`start-unstable` |
 | 重启后仍弹恢复框 | `startup.log`、`host-stderr.log`、`host-events.log` |
 | `/restart-dsh` 报未安装补丁 | Host 环境是否有 `DSH_DESKTOP_RESTART_IPC=1` |
-| 更新后功能消失 | 预期；0.3.0-rc.2 会替换 `app.asar` 并删除 watchdog/备份，按第 12 节重新生成补丁 |
+| 更新后功能消失 | 预期；桌面壳更新会替换 `app.asar` 并删除 watchdog/备份，按第 12 节重新生成补丁 |
 
 故障排查表见本节；日志位置见第 9.3 节。
 
@@ -241,7 +260,7 @@ DSH 桌面壳升级会覆盖 `app.asar`。升级后：
 
 - 不得分发 `app.asar`、`app.asar.bak-*`、DeepSeek Harness 安装包或本地补丁副本；
 - 不得用 DeepSeek 名称/Logo/签名冒充官方安装包；
-- 不得在版本不匹配或 `doctor.ps1` 未通过时强行应用；
-- 不得在 DSH 内置终端运行 `-Apply` / `apply-after-exit.ps1`；
+- 不得在 `doctor.ps1` 未 READY 或锚点检查失败时强行应用；
+- 不得在 DSH 内置终端运行 `APPLY.cmd`、`-Apply` 或 `apply-after-exit.ps1`；
 - 不得删除原始备份，直到确认新版本稳定；
 - 不得自动提权或绕过 UAC 执行应用步骤。

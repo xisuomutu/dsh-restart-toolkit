@@ -8,7 +8,7 @@
  * a DSH upgrade that changes the shell code fails loudly instead of producing a
  * half-applied patch. It never writes to app.asar.
  *
- * Baseline: DSH Desktop 0.3.0-rc.1 (verified unchanged on 0.3.0-rc.2).
+ * Baseline: DSH Desktop 0.3.0-rc.1; anchors verified on 0.3.0-rc.2 and 0.3.0-rc.3.
  * DesktopHostProcess takes an options object, so the restart bridge is
  * injected through options.onRestartRequest and the Host environment instead
  * of positional constructor parameters.
