@@ -1,0 +1,79 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate version and tag
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = $env:GITHUB_REF_NAME
+          $version = (Get-Content -LiteralPath 'VERSION' -Raw).Trim()
+          if ($tag -ne "v$version") {
+            throw "Tag '$tag' does not match VERSION '$version'."
+          }
+          if (-not (Test-Path -LiteralPath 'RELEASE_NOTES.md' -PathType Leaf)) {
+            throw 'RELEASE_NOTES.md is missing.'
+          }
+          if (-not (Select-String -LiteralPath 'RELEASE_NOTES.md' -Pattern ([regex]::Escape($version)) -Quiet)) {
+            throw "RELEASE_NOTES.md does not mention version $version."
+          }
+          Write-Host "Preparing release $version ($tag)"
+
+      - name: Build release package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\package-release.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Publish GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          $tag = $env:GITHUB_REF_NAME
+          $version = (Get-Content -LiteralPath 'VERSION' -Raw).Trim()
+          $repo = $env:GITHUB_REPOSITORY
+          $title = "DSH 重启工具包 $version"
+          $zip = Join-Path -Path 'dist' -ChildPath "dsh-restart-toolkit-$version.zip"
+          $sum = "$zip.sha256.txt"
+          if (-not (Test-Path -LiteralPath $zip -PathType Leaf)) {
+            throw "Missing release archive: $zip"
+          }
+          if (-not (Test-Path -LiteralPath $sum -PathType Leaf)) {
+            throw "Missing checksum file: $sum"
+          }
+
+          # gh is preinstalled on GitHub-hosted runners. If a release for this
+          # tag already exists, update it and replace the assets; otherwise
+          # create a new published release.
+          gh release view $tag --repo $repo *> $null
+          $releaseExists = ($LASTEXITCODE -eq 0)
+
+          if ($releaseExists) {
+            gh release edit $tag --repo $repo --title $title --notes-file RELEASE_NOTES.md
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            gh release upload $tag $zip $sum --repo $repo --clobber
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            Write-Host "Updated release $tag with rebuilt assets."
+          } else {
+            gh release create $tag $zip $sum --repo $repo --title $title --notes-file RELEASE_NOTES.md --verify-tag
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            Write-Host "Created release $tag."
+          }

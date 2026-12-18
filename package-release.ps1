@@ -22,7 +22,7 @@ New-Item -ItemType Directory -Force -Path $dist | Out-Null
 Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue
 Remove-Item -LiteralPath $zip -Force -ErrorAction SilentlyContinue
 
-$excludeDirs = @("dist", ".git", "node_modules", ".plugin-manager", ".dsh")
+$excludeDirs = @("dist", ".git", ".github", "node_modules", ".plugin-manager", ".dsh")
 $excludeFiles = @("app.asar", "app.asar.*", "*.log", "*.zip", "*.dmp")
 $robocopyArgs = @($root, $stage, "/E", "/NFL", "/NDL", "/NJH", "/NJS", "/NP", "/XD") +
   $excludeDirs + @("/XF") + $excludeFiles
