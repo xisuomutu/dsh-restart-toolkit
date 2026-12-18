@@ -1,8 +1,8 @@
 # 测试计划
 
 > 文档状态：已发布  
-> 适用范围：DSH Desktop（Windows；已验证 0.3.0-rc.3）  
-> 工具包版本：1.1.2  
+> 适用范围：DSH Desktop（Windows；已验证 0.3.0-rc.3、0.3.0-rc.4）  
+> 工具包版本：1.1.3  
 > 相关文档：[架构设计](01-architecture.md) · [进程生命周期](02-process-lifecycle.md)
 
 ## 1. 目的与范围
@@ -21,7 +21,7 @@
 | 项 | 值 |
 |---|---|
 | 操作系统 | Windows 11（26300） |
-| DSH | DeepSeek Harness Desktop 0.3.0-rc.3 |
+| DSH | DeepSeek Harness Desktop 0.3.0-rc.3、0.3.0-rc.4 |
 | Node.js | 26.x（仅测试/构建；要求 20+） |
 | PowerShell | 5.1 |
 | 用户数据目录 | `%APPDATA%\@deepseek-ai\dsh-desktop` |
@@ -105,7 +105,7 @@ node desktop-shell/patch/repack-asar.mjs `
   --report "$env:TEMP\report.json"
 ```
 
-参考环境结果（v4，从 0.3.0-rc.3 原始包构建）：
+参考构建结果（v4，从 0.3.0-rc.3 原始包构建，1.1.2 阶段）：
 
 | 项 | 值 |
 |---|---|
@@ -247,7 +247,7 @@ Get-CimInstance Win32_Process -Filter "Name='DeepSeek Harness.exe'" |
 
 ### T11 通用 APPLY.cmd 向导
 
-在未打补丁的 DSH 安装上（参考环境 0.3.0-rc.3），从资源管理器中双击根目录 `APPLY.cmd`：
+在未打补丁的 DSH 安装上（参考环境 0.3.0-rc.3、0.3.0-rc.4），从资源管理器中双击根目录 `APPLY.cmd`：
 
 - 窗口中的说明与错误提示为中文；自动检测到 DSH 安装目录，或在无法判断时要求输入；
 - 显示环境检查通过，并在临时目录生成补丁副本；预检输出包含“报告校验通过”和“预演完成”；
@@ -275,7 +275,7 @@ Get-CimInstance Win32_Process -Filter "Name='DeepSeek Harness.exe'" |
 
 ## 9. 验证记录
 
-参考环境（2026-12-17）结果：
+0.3.0-rc.3 参考环境（2026-12-17，1.1.2 阶段）：
 
 - 17/17 自动化测试通过；
 - `doctor.ps1` 对 0.3.0-rc.3 包检查通过：锚点匹配、ASAR integrity disabled、
@@ -290,6 +290,19 @@ Get-CimInstance Win32_Process -Filter "Name='DeepSeek Harness.exe'" |
 - 锚点兼容：版本锁已移除；模拟未验证 DSH 版本且锚点匹配时，向导显示提示并继续。
 - 实机验收：托盘菜单 T1 正常；点击“重启”后 T2 完成，watchdog 记录新实例并确认无旧进程
   残留，`last-result.json` 为 `status=ok`、`residualKilled=[]`。
+
+0.3.0-rc.4 验证（2026-12-18，1.1.3）：
+
+- `check-compat.mjs` 检查原始备份 `app.asar.bak-20261218-145158`：版本 `0.3.0-rc.4`，
+  11 处锚点匹配，ASAR integrity disabled，RunAsNode enabled；
+- 原始 `lib/main.js` 1,050,174 字节，SHA-256
+  `51e29e769a85d4ff5181d9e9d838d981b98f292844ba690da335a8a1733c7b10`；补丁后 1,055,837 字节，
+  SHA-256 `8d30e14b27331eb702cbc1c430611ad926e8ec305c05795c6fed1988d7633678`；
+- 原始 `app.asar` 244,857,701 字节，SHA-256
+  `715c9f5238f0a22f374506f3c529efb6f5085119703e8a7acc47e1982f58f80e`；补丁后 245,913,538 字节，
+  SHA-256 `76d0ede8e013f894394817ee4c2f4ff0571d9b1674733797a55987a9e5499066`；
+- 用户使用 1.1.2 的 `APPLY.cmd` 更新成功并验证通过；`last-result.json` 为 `status=ok`、
+  `residualKilled=[]`。
 
 ## 10. 相关文档
 

@@ -1,8 +1,8 @@
 # `/restart-dsh` 命令规范
 
 > 文档状态：已发布  
-> 适用范围：DSH Desktop（Windows；已验证 0.3.0-rc.3），已应用桌面壳补丁  
-> 工具包版本：1.1.2  
+> 适用范围：DSH Desktop（Windows；已验证 0.3.0-rc.3、0.3.0-rc.4），已应用桌面壳补丁  
+> 工具包版本：1.1.3  
 > 相关文档：[桌面壳补丁](../../../desktop-shell/README.md) · [安装指南](../../../INSTALL.md)
 
 ## 1. 用途

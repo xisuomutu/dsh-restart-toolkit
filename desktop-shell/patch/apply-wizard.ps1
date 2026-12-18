@@ -19,7 +19,7 @@ $toolkitRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $toolkitVersion = (Get-Content -LiteralPath (Join-Path $toolkitRoot "VERSION") -Raw).Trim()
 # DSH versions validated when this toolkit release was prepared. Other
 # versions are still accepted when doctor reports matching patch anchors.
-$verifiedDshVersions = @("0.3.0-rc.3")
+$verifiedDshVersions = @("0.3.0-rc.3", "0.3.0-rc.4")
 
 function Wait-Close {
   if ($script:Waited) { return }

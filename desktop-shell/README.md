@@ -1,8 +1,8 @@
 # 桌面壳补丁说明
 
 > 文档状态：已发布  
-> 适用范围：DSH Desktop（Windows；已验证 0.3.0-rc.3）  
-> 工具包版本：1.1.2  
+> 适用范围：DSH Desktop（Windows；已验证 0.3.0-rc.3、0.3.0-rc.4）  
+> 工具包版本：1.1.3  
 > 相关文档：[架构设计](../docs/01-architecture.md) · [进程生命周期](../docs/02-process-lifecycle.md) · [测试计划](../docs/03-test-plan.md)
 
 ## 1. 目的与范围
@@ -58,15 +58,15 @@ v2 增加：
 
 v4 适配 0.3.0 系列的 Host options 结构（0.3.0-rc.1 引入）：`DesktopHostProcess` 改为
 options 对象，删除位置参数、字段和构造器三处旧锚点；`restart-app` 在消息入口处理并调用
-`options.onRestartRequest`；环境变量通过 `environment` 注入。1.1.2 在 0.3.0-rc.3 上重新
-验证：11 处锚点仍匹配，补丁逻辑不变。
+`options.onRestartRequest`；环境变量通过 `environment` 注入。1.1.2 在 0.3.0-rc.3 上验证，
+1.1.3 在 0.3.0-rc.4 上验证：11 处锚点仍匹配，补丁逻辑不变。
 
 ## 4. 文件布局
 
 ```text
 runtime/tray-restart-watchdog.cjs   复制到 <DSH_INSTALL>\resources\
 src/tray-restart.js                 源码集成用的可测试模块
-patch/main.js.patch                 针对 0.3.0-rc.3 的补丁
+patch/main.js.patch                 针对 0.3.0-rc.3、0.3.0-rc.4 的补丁
 patch/build-patch.mjs               严格锚点替换，生成 main.patched.js
 patch/check-patch.mjs               只读校验锚点/语法
 patch/check-compat.mjs              只读检查版本/ASAR/fuse/锚点
@@ -244,7 +244,7 @@ node desktop-shell\patch\check-compat.mjs `
 
 ## 11. 限制
 
-- 仅支持 Windows Desktop；兼容性以补丁锚点检查为准，1.1.2 已在 0.3.0-rc.3 上验证。
+- 仅支持 Windows Desktop；兼容性以补丁锚点检查为准，1.1.3 已在 0.3.0-rc.3、0.3.0-rc.4 上验证。
 - 修改 `app.asar` 非官方支持，受签名、完整性、企业策略和更新影响。
 - watchdog 只判断进程存活，不判断应用层 readiness；启动状态读取失败由 DSH 恢复框兜底。
 - 强制清理只针对启动前捕获的旧进程树，不清理无关的 DSH 实例。

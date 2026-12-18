@@ -3,6 +3,29 @@
 本文件记录 DSH Restart Toolkit 的所有重要变更。格式基于
 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 SemVer。
 
+## [1.1.3] - 2026-12-18
+
+DSH Desktop 0.3.0-rc.4 兼容性验证发布。补丁载荷、托盘逻辑、重启编排和 watchdog 均未改变。
+
+### Changed
+
+- 已验证 DSH 版本从 0.3.0-rc.3 扩展到 0.3.0-rc.4；APPLY 向导的已验证列表同步加入 rc.4。
+- 版本号与文档更新到 1.1.3；README AI 提示词改为通用版本，默认读取最新正式 Release，并以
+  `VERSION` 和 doctor/锚点检查为准。
+
+### Verification
+
+- 自动化：17/17 通过（托盘 9、watchdog 4、命令 4）。
+- 锚点：对 0.3.0-rc.4 原始备份 `app.asar.bak-20261218-145158` 检查通过：11 处锚点匹配、
+  ASAR integrity disabled、RunAsNode enabled。
+- 构建：`lib/main.js` 1,050,174 → 1,055,837 字节；原始哈希
+  `51e29e769a85d4ff5181d9e9d838d981b98f292844ba690da335a8a1733c7b10`，补丁后哈希
+  `8d30e14b27331eb702cbc1c430611ad926e8ec305c05795c6fed1988d7633678`。
+- 归档：原始 `app.asar` 244,857,701 字节；补丁后归档
+  `76d0ede8e013f894394817ee4c2f4ff0571d9b1674733797a55987a9e5499066`。
+- 实机：使用 1.1.2 的 `APPLY.cmd` 更新成功并验证；`last-result.json` 为 `status=ok`、
+  `residualKilled=[]`。
+
 ## [1.1.2] - 2026-12-17
 
 适配 DSH Desktop 0.3.0-rc.3，并改为锚点驱动兼容。rc.3 的 `lib/main.js` 哈希与 rc.2 不同但
@@ -151,3 +174,4 @@
 [1.1.0]: https://github.com/xisuomutu/dsh-restart-toolkit/releases/tag/v1.1.0
 [1.1.1]: https://github.com/xisuomutu/dsh-restart-toolkit/releases/tag/v1.1.1
 [1.1.2]: https://github.com/xisuomutu/dsh-restart-toolkit/releases/tag/v1.1.2
+[1.1.3]: https://github.com/xisuomutu/dsh-restart-toolkit/releases/tag/v1.1.3
